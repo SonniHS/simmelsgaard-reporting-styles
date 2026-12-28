@@ -1,8 +1,13 @@
 // Browser check and screenshots: a report page in every offered style and both themes at 1280 and 390 px, in Chrome.
-//   npm run previews && npm run check-previews -- [--out <dir for the PNGs>] [--data people|service|stress] [--widths 1280,820,390]
+//   npm run previews && npm run check-previews -- [--out <dir for the PNGs>] [--data people|service|stress] [--widths 1280,820,390] [--backdrop night-sky]
 // Your own app (a static build): node check-previews.mjs --site dist --page index.html --styles soft,ibcs
 //   --theme-default dark   (the styles in the app's order; the app's theme default: system | light | dark)
-// The page must expose window.__REPORT_STYLES__ = { expected, headline, shared, tokens } (see previews/main.tsx).
+// --backdrop <id> opens every page with that picture theme (?backdrop=<id>) and also fails on: a style that accepts a
+//   picture without one in the dark theme, its credit missing (or shown for an original picture), a text that does not sit on a window at least 88 % solid;
+//   a picture, a request for one or a credit in the light theme, in print, or in a style that never takes one (IBCS,
+//   Contrast).
+// The page must expose window.__REPORT_STYLES__ = { expected, headline, shared, tokens, pictures } (see
+// previews/main.tsx); without `pictures`, every picture is expected to have a credit.
 // Needs Playwright (not a dependency of this package: npm i -D playwright, or NODE_PATH to a node_modules with it).
 // The site is served by a local HTTP server that this script starts on 127.0.0.1 and closes when done
 // (fonts do not load from file://).
@@ -28,15 +33,21 @@ const data = arg("--data") ? `&data=${arg("--data")}` : ""; // a fixture of the 
 const out = path.resolve(process.cwd(), arg("--out", path.join(root, "previews/shots")));
 fs.mkdirSync(out, { recursive: true });
 
-const STYLES = arg("--styles", "ibcs,showcase,soft,graphic,annual,wallboard,contrast,terminal").split(",");
+const STYLES = arg("--styles", "ibcs,showcase,soft,graphic,annual,wallboard,contrast,terminal,canvas").split(",");
 const THEME_DEFAULT = arg("--theme-default", "system");
 const THEMES = ["light", "dark"];
+const BACKDROP = arg("--backdrop", "");
+const NO_PICTURE = ["ibcs", "contrast"]; // never take a picture, whatever the app asks for
+const query = data + (BACKDROP ? `&backdrop=${BACKDROP}` : "");
+const pictured = (style, theme) => !!BACKDROP && theme === "dark" && !NO_PICTURE.includes(style);
+// the token page colour holds unless a picture theme brings Canvas its own colours
+const ownColours = (style) => !!BACKDROP && style === "canvas";
 const WIDTHS = arg("--widths", "1280,820,390").split(",").map(Number);
 const site = path.resolve(process.cwd(), arg("--site", root));
 const pagePath = arg("--page", "previews/index.html");
 if (site === root && !fs.existsSync(path.join(site, "previews/dist/main.js"))) throw new Error("previews not built: npm run previews");
 if (!fs.existsSync(path.join(site, pagePath))) throw new Error(`no page ${pagePath} in ${site}`);
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 const server = http.createServer((req, res) => {
   const file = path.join(site, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!file.startsWith(site + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
@@ -58,11 +69,13 @@ for (const width of WIDTHS) for (const theme of THEMES) {
     const errors = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(String(e)));
+    let pictures = 0;
+    page.on("response", (r) => { if (r.request().resourceType() === "image" && r.url().startsWith(origin + "/") && r.ok()) pictures++; });
     page.on("request", (r) => {
       const u = r.url();
       if (!u.startsWith(origin + "/")) errors.push(`request to ${u}`);
     });
-    await page.goto(`${page_url}?style=${style}&theme=${theme}${data}`, { waitUntil: "networkidle" });
+    await page.goto(`${page_url}?style=${style}&theme=${theme}${query}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     const res = await page.evaluate((style) => {
       // expected texts straight from the view model the page draws: what the IBCS page shows
@@ -153,9 +166,31 @@ for (const width of WIDTHS) for (const theme of THEMES) {
     for (const k of res.headline) if (!res.keys.includes(k)) fails.push(`${style}/${theme}@${width}: headline number ${k} not shown`);
     if (res.scroll > 0) fails.push(`${style}/${theme}@${width}: horizontal scroll ${res.scroll}px`);
     if (res.title !== style) fails.push(`${style}/${theme}@${width}: page drew ${res.title}`);
-    if (res.page !== tokens[style].color[theme].surface.page) fails.push(`${style}/${theme}@${width}: page colour ${res.page}, tokens say ${tokens[style].color[theme].surface.page}`);
+    if (!ownColours(style) && res.page !== tokens[style].color[theme].surface.page) fails.push(`${style}/${theme}@${width}: page colour ${res.page}, tokens say ${tokens[style].color[theme].surface.page}`);
     for (const e of errors) fails.push(`${style}/${theme}@${width}: ${e}`);
-    const file = path.join(out, `${style}-${theme}-${width}.png`);
+    if (BACKDROP) {
+      const want = pictured(style, theme);
+      const pic = await page.evaluate(() => {
+        const credit = document.querySelector(".rs-credit"), loose = [], known = window.__REPORT_STYLES__.pictures;
+        const alpha = (c) => { const m = c.match(/^rgba\(.*,\s*([\d.]+)\)$|\/\s*([\d.]+)\)$/); return m ? +(m[1] ?? m[2]) : 1; };
+        const walk = document.createTreeWalker(document.getElementById("app") ?? document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (!n.textContent.trim() || n.parentElement.getClientRects().length === 0) continue;
+          let el = n.parentElement;
+          while (el !== document.body && alpha(getComputedStyle(el).backgroundColor) < 0.88) el = el.parentElement;
+          if (el === document.body) loose.push(n.textContent.trim().slice(0, 40));
+        }
+        return { drawn: getComputedStyle(document.body, "::before").backgroundImage.includes("url("), credit: !!credit?.textContent.trim() && credit.getClientRects().length > 0, known, loose };
+      });
+      const wantCredit = want && pic.known?.[BACKDROP]?.credit !== null;
+      const at = `${style}/${theme}@${width} with ${BACKDROP}`;
+      if (pic.drawn !== want || pictures > 0 !== want) fails.push(`${at}: picture ${pic.drawn ? "drawn" : "not drawn"}, ${pictures} loaded; want ${want ? "one" : "none"}`);
+      if (pic.credit !== wantCredit) fails.push(`${at}: the picture's credit is ${pic.credit ? "shown where none belongs" : "missing"}`);
+      if (want) for (const t of pic.loose) fails.push(`${at}: "${t}" sits on the picture, not on a window`);
+    }
+    const file = path.join(out, `${style}-${theme}${pictured(style, theme) ? "-" + BACKDROP : ""}-${width}.png`);
+    // the picture is fixed to the window, so a full-page shot needs a window as tall as the page
+    if (pictured(style, theme)) await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
     await page.screenshot({ path: file, fullPage: true });
     report.push(`${style}/${theme}@${width}: ${res.keys.length} numbers, all equal to the view model${res.bad.length ? " (NO)" : ""} → ${path.relative(root, file)}`);
     await page.close();
@@ -188,14 +223,16 @@ for (const style of STYLES) {
   const page = await ctx.newPage();
   const varOf = (name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
   const C = tokens[style].color;
-  await page.goto(`${page_url}?style=${style}`, { waitUntil: "networkidle" });
+  await page.goto(`${page_url}?style=${style}${query}`, { waitUntil: "networkidle" });
   const t0 = await page.evaluate(() => document.documentElement.dataset.theme);
   if (t0 !== startTheme) fails.push(`${style}: no theme in the URL, ${scheme} system, default ${THEME_DEFAULT}: drew ${t0}, want ${startTheme}`);
   await page.emulateMedia({ media: "print" });
   if ((await varOf("--rs-color-surface-page")) !== C.light.surface.page) fails.push(`${style}: print in the ${t0} theme does not use the light page colour`);
+  if (await page.evaluate(() => getComputedStyle(document.body, "::before").backgroundImage.includes("url("))) fails.push(`${style}: print shows a picture`);
   await page.emulateMedia({ media: "screen" });
   await page.click(".rs-cvd input");
-  if ((await varOf("--rs-color-impact-good")) !== C[startTheme].impact.cvd.good) fails.push(`${style}: CVD toggle did not swap impact.good to ${C[startTheme].impact.cvd.good}`);
+  const safe = ownColours(style) ? await varOf("--rs-color-impact-cvd-good") : C[startTheme].impact.cvd.good;
+  if ((await varOf("--rs-color-impact-good")) !== safe) fails.push(`${style}: CVD toggle did not swap impact.good to ${safe}`);
   await page.click(".rs-cvd input");
   await page.focus('.rs-seg[data-name="theme"] [aria-checked="true"]');
   await page.keyboard.press("ArrowRight");
@@ -215,4 +252,4 @@ await browser.close();
 server.close();
 report.forEach((l) => console.log(l));
 if (fails.length) { fails.forEach((f) => console.error("FAIL", f)); process.exit(1); }
-console.log("ok: reconcile, shared numbers, shared skeleton, same x/width across styles, no label collisions, same unit same scale, headline numbers, theme colours, no horizontal scroll, no console errors, no foreign requests, theme/print/CVD/keyboard behaviour");
+console.log("ok: reconcile, shared numbers, shared skeleton, same x/width across styles, no label collisions, same unit same scale, headline numbers, theme colours, no horizontal scroll, no console errors, no foreign requests, theme/print/CVD/keyboard behaviour" + (BACKDROP ? `, picture ${BACKDROP}: only in the dark theme of the styles that accept one, credited, no text on it` : ""));

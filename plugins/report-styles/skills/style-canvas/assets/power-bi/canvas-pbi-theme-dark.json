@@ -1,0 +1,191 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.157.json",
+  "name": "canvas-pbi-theme-dark",
+  "dataColors": [
+    "#FFCEAD",
+    "#7D82D9",
+    "#A5A5A5",
+    "#434343"
+  ],
+  "good": "#8CC79A",
+  "bad": "#F0805A",
+  "neutral": "#7FB0FF",
+  "maximum": "#FFCEAD",
+  "center": "#7D82D9",
+  "minimum": "#060B1E",
+  "foreground": "#FFCEAD",
+  "foregroundNeutralSecondary": "#97A3D6",
+  "background": "#060B1E",
+  "backgroundLight": "#060B1E",
+  "secondaryBackground": "#060B1E",
+  "tableAccent": "#FFCEAD",
+  "hyperlink": "#979CEC",
+  "visitedHyperlink": "#979CEC",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Light",
+      "fontSize": 32,
+      "color": "#FFCEAD"
+    },
+    "title": {
+      "fontFace": "Consolas",
+      "fontSize": 10,
+      "color": "#FFCEAD"
+    },
+    "header": {
+      "fontFace": "Consolas",
+      "fontSize": 9,
+      "color": "#FFCEAD"
+    },
+    "label": {
+      "fontFace": "Consolas",
+      "fontSize": 9,
+      "color": "#FFCEAD"
+    },
+    "largeTitle": {
+      "fontFace": "Consolas",
+      "fontSize": 11,
+      "color": "#FFCEAD"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#060B1E"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#34406F"
+              }
+            },
+            "radius": 0
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontFamily": "Consolas",
+            "fontSize": 10,
+            "fontColor": {
+              "solid": {
+                "color": "#FFCEAD"
+              }
+            },
+            "bold": false,
+            "alignment": "left"
+          }
+        ],
+        "subTitle": [
+          {
+            "show": true,
+            "fontFamily": "Consolas",
+            "fontSize": 9,
+            "fontColor": {
+              "solid": {
+                "color": "#97A3D6"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "show": true,
+            "fontFamily": "Consolas",
+            "fontSize": 9,
+            "color": {
+              "solid": {
+                "color": "#FFCEAD"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "show": true,
+            "gridlineShow": false,
+            "showAxisTitle": false,
+            "fontFamily": "Consolas",
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#97A3D6"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "show": true,
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#252E56"
+              }
+            },
+            "showAxisTitle": false,
+            "fontFamily": "Consolas",
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#97A3D6"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "show": false,
+            "fontFamily": "Consolas",
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#060B1E"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#060B1E"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

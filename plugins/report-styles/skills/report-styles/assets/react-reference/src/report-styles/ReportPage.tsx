@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ScaleProvider } from "./scale";
+import { PictureCredit } from "./StyleProvider";
 import type { Kpi, KeyFiguresVM, Tone } from "./viewModel";
 
 // The page skeleton every style shares, in this order and these grid positions:
@@ -109,7 +110,7 @@ export function ReportPage({ vm, parts, initialChartWidth, footnote }: ReportPag
       <div className="rs-kpis">{vm.kpis.map((k) => <KpiTile key={k.key} k={k} terms={terms} />)}</div>
       {/* one scale registry for the page: charts of the same unit share px per unit (CH 4.1) */}
       <ScaleProvider><div className="rs-row-2">{card("time", vm.time.title, parts.time)}{card("structure", vm.structure.title, parts.structure)}</div></ScaleProvider>
-      <footer className="rs-foot"><span>{footnote ?? "Δ% is N/A where the reference is zero or blank; a variance shown as zero has no colour."}</span><NotationKey /></footer>
+      <footer className="rs-foot"><span>{footnote ?? "Δ% is N/A where the reference is zero or blank; a variance shown as zero has no colour."}</span><PictureCredit /><NotationKey /></footer>
     </main>
   );
 }

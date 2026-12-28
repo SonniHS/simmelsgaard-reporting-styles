@@ -1,0 +1,212 @@
+{
+  "$comment": "Canvas style: for showcases and events, for show, not for decisions. Near-solid windows with thin lines, monospaced labels, one very large light figure. These are its colours without a picture; a picture theme (tokens/backdrops/<id>.json) may bring its own.",
+  "meta": {
+    "id": "canvas",
+    "label": "Canvas",
+    "persona": "for Showcases and events",
+    "summary": "For show, not for decisions: an even grid of near-solid windows with 1 px lines and square corners, monospaced labels, light numerals and one very large figure, optionally over one sharp picture; dark-first.",
+    "brandSlot": "color.*.accent.*"
+  },
+  "color": {
+    "light": {
+      "surface": {
+        "page": "#F3F4FA",
+        "panel": "#FFFFFF",
+        "tile": "#FFFFFF",
+        "edge": "#C5CAE4",
+        "backdrop": "none"
+      },
+      "text": {
+        "primary": "#1B2140",
+        "secondary": "#555D8A",
+        "onAccent": "#FFFFFF"
+      },
+      "impact": {
+        "good": "#1D7A3A",
+        "bad": "#C2331F",
+        "neutral": "#1E62C8",
+        "cvd": {
+          "good": "#0B7686",
+          "bad": "#C2331F",
+          "neutral": "#1E62C8"
+        }
+      },
+      "scenario": {
+        "ac": "#3F449E",
+        "py": "#A6ABDA",
+        "pl": "#3F449E",
+        "fc": "#3F449E"
+      },
+      "accent": {
+        "primary": "#4A4FB0",
+        "highlight": "#4A4FB0"
+      },
+      "chart": {
+        "axis": "#8A90B8",
+        "grid": "#E3E6F2",
+        "label": "#1B2140"
+      }
+    },
+    "dark": {
+      "surface": {
+        "page": "#060B1E",
+        "panel": "#060B1E",
+        "tile": "#060B1E",
+        "edge": "#34406F",
+        "backdrop": "none"
+      },
+      "text": {
+        "primary": "#FFCEAD",
+        "secondary": "#97A3D6",
+        "onAccent": "#060B1E"
+      },
+      "impact": {
+        "good": "#8CC79A",
+        "bad": "#F0805A",
+        "neutral": "#7FB0FF",
+        "cvd": {
+          "good": "#6CCBD6",
+          "bad": "#F0805A",
+          "neutral": "#7FB0FF"
+        }
+      },
+      "scenario": {
+        "ac": "#FFCEAD",
+        "py": "#7D82D9",
+        "pl": "#FFCEAD",
+        "fc": "#FFCEAD"
+      },
+      "accent": {
+        "primary": "#979CEC",
+        "highlight": "#979CEC"
+      },
+      "chart": {
+        "axis": "#34406F",
+        "grid": "#252E56",
+        "label": "#FFCEAD"
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "text": "\"JetBrains Mono\", ui-monospace, monospace",
+      "display": "\"JetBrains Mono\", ui-monospace, monospace",
+      "figures": "\"Source Sans 3\", system-ui, sans-serif"
+    },
+    "weight": {
+      "regular": 400,
+      "emphasis": 400,
+      "display": 300
+    },
+    "size": {
+      "message": 15,
+      "title": 14,
+      "body": 14,
+      "label": 12,
+      "footnote": 12,
+      "figure": 42,
+      "hero": 112
+    }
+  },
+  "radius": {
+    "hero": 0,
+    "panel": 0,
+    "tile": 0,
+    "control": 0,
+    "mark": 0
+  },
+  "density": {
+    "gap": 16,
+    "pad": 18,
+    "maxVisuals": 3,
+    "tilesPerRow": 4,
+    "phoneScale": 0.75
+  },
+  "motion": {
+    "enabled": false,
+    "durationMs": 0,
+    "easing": "linear"
+  },
+  "chart": {
+    "scenarioEncoding": "hue",
+    "gridlines": "faint",
+    "timeSeries": "canvas-line",
+    "variance": "canvas-row",
+    "structure": "canvas-meters",
+    "kpi": "canvas-tile",
+    "allowed": [],
+    "onRequest": [],
+    "banned": [
+      "pie",
+      "ring",
+      "gauge",
+      "funnel",
+      "radar",
+      "traffic-light",
+      "pseudo-3d",
+      "waffle",
+      "pictogram",
+      "area-scaled-icons",
+      "truncated-axis"
+    ],
+    "relaxes": [
+      {
+        "rule": "SI 1.1",
+        "what": "One decorative picture behind the page, showing in the gaps between the windows (picture themes; off unless the app asks for one).",
+        "why": "The picture is what a showcase or an event page is remembered by; it carries no information.",
+        "condition": "Dark theme on screen only, never in print; every text sits on a window that is at least 90 % solid; the picture's credit is on the page, unless the picture is original work."
+      },
+      {
+        "rule": "SI 1.2",
+        "what": "A dark coloured page and coloured windows (light theme: a tinted page with white windows).",
+        "why": "The windows take the picture's darkest colour so page and picture read as one.",
+        "condition": "Text keeps 4.5:1 on a window over a pure white and a pure black picture, checked by the build; print is always light."
+      },
+      {
+        "rule": "SI 2.1",
+        "what": "1 px lines around every window, an accent line around the main one, square corners.",
+        "why": "The line separates a window from the picture; chrome only, no shadow, glow or blur."
+      },
+      {
+        "rule": "SI 2.2",
+        "what": "AC and the window titles in the theme's own colours instead of neutral greys.",
+        "why": "Few colours, taken from the picture.",
+        "condition": "Never green or red; impact colours keep their meaning."
+      },
+      {
+        "rule": "SI 2.3",
+        "what": "Monospaced labels (JetBrains Mono) and light-weight numerals.",
+        "why": "The look of a tiled desktop; figures stay tabular."
+      },
+      {
+        "rule": "SI 3.1",
+        "what": "Faint horizontal gridlines on the line chart, values only at the line end and in the Δ% row.",
+        "why": "A smooth line reads against levels.",
+        "condition": "Gridlines or full data labels on a visual, never both."
+      },
+      {
+        "rule": "CO 1.1",
+        "what": "One very large figure (up to 112 px) in the main window, repeating the first KPI; KPI values 42 px.",
+        "why": "Read from a stand or a stage; one thing to remember.",
+        "condition": "It repeats a number of the shared set, never adds one."
+      },
+      {
+        "rule": "CO 1.3",
+        "what": "At most 3 visuals a page.",
+        "why": "The page is looked at, not studied; detail lives in the IBCS page."
+      },
+      {
+        "rule": "UN 3.2",
+        "what": "Scenarios by hue and line (AC a solid line, PY dotted; in the ranking PY a tick on the AC bar) instead of fill pattern.",
+        "why": "The page compares AC with one reference only.",
+        "condition": "Hue separates AC from ONE reference; any further scenario keeps its IBCS fill; both scenarios are named in the subtitle."
+      },
+      {
+        "rule": "CH 4.1",
+        "what": "The line chart keeps its own value scale instead of one px per unit across the page.",
+        "why": "A line is read against its labelled gridlines, not by comparing lengths with the ranking's bars.",
+        "condition": "Gridlines start at zero and are labelled; bars and columns of one unit still share one scale."
+      }
+    ]
+  }
+}

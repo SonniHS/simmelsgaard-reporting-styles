@@ -8,6 +8,8 @@
 @import "./tokens-wallboard.css";
 @import "./tokens-contrast.css";
 @import "./tokens-terminal.css";
+@import "./tokens-canvas.css";
+@import "./backdrops.css";
 @import "./base.css";
 @import "./ibcs.css";
 @import "./showcase.css";
@@ -17,3 +19,5 @@
 @import "./wallboard.css";
 @import "./contrast.css";
 @import "./terminal.css";
+@import "./canvas.css";
+@import "./backdrop-layer.css";

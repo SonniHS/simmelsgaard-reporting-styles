@@ -1,0 +1,35 @@
+/* The picture layer: an optional picture behind the page, for every style that accepts one, in the dark theme on
+   screen. It only applies under [data-backdrop], which StyleProvider sets; print and light keep the plain page.
+   backdrops.css (generated) brings the pictures and each style's window colours; this file puts a window under every
+   text that a style writes straight on the page, because text never sits on a picture. */
+@media screen {
+  /* fixed, not background-attachment: fixed, which phones do not support; behind everything, above the page colour */
+  [data-theme="dark"][data-backdrop] body::before {
+    content: ""; position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh;
+    background-size: cover; background-repeat: no-repeat;
+  }
+  [data-theme="dark"][data-backdrop] .rs-top { background: var(--rs-color-surface-window); box-shadow: 0 0 0 100vmax var(--rs-color-surface-window); clip-path: inset(0 -100vmax); }
+  [data-theme="dark"][data-backdrop] .rs-page { padding-top: var(--rs-skeleton-gap); padding-bottom: var(--rs-skeleton-gap); }
+  /* Canvas has its own windows. Elsewhere the title and the key message share one, in the style's own corners, and
+     tiles and cards that had no box of their own get room between their text and the window's edge. */
+  html[data-theme="dark"][data-backdrop]:not([data-style="canvas"]) {
+    --rs-window-pad: max(var(--rs-density-pad), 14px);
+    & .rs-head { margin: 0; padding: 14px 18px 0; border-radius: var(--rs-radius-panel) var(--rs-radius-panel) 0 0; background: var(--rs-color-surface-window); }
+    & .rs-check { margin: 0; background: var(--rs-color-surface-window); }
+    & .rs-msg { margin: 0; padding: 12px 18px 16px; border-radius: 0 0 var(--rs-radius-panel) var(--rs-radius-panel); background: var(--rs-color-surface-window); }
+    & .rs-message { margin-top: 0; }
+    & .rs-kpis, & .rs-row-2 { margin-top: var(--rs-skeleton-gap); }
+    & .rs-tile { background: var(--rs-color-surface-tile); padding: var(--rs-window-pad); }
+    & .rs-card { background: var(--rs-color-surface-panel); padding: var(--rs-window-pad); }
+    & .rs-foot { margin-top: var(--rs-skeleton-gap); padding: 10px 18px; border-radius: var(--rs-radius-panel); background: var(--rs-color-surface-window); }
+  }
+  /* Annual's gold line runs along the whole message window */
+  html[data-theme="dark"][data-backdrop][data-style="annual"] .rs-head { border-left: 3px solid var(--rs-color-accent-highlight); }
+  /* Graphic's hairlines between the figures would sit on the picture; the gaps separate them here */
+  html[data-theme="dark"][data-backdrop][data-style="graphic"] {
+    & .rs-kpis { border-top: 0; }
+    & .rs-tile::before { display: none; }
+  }
+}
+.rs-credit a { color: inherit; }
+@media print { .rs-credit { display: none; } }

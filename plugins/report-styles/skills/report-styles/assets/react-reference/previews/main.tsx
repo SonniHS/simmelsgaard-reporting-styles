@@ -1,13 +1,14 @@
 // Preview app: the reference components exactly as an app would use them. Built by scripts/build-previews.mjs.
 // ?data=people or ?data=service shows a test page from fixtures.ts instead of the sample.
+// ?backdrop=<id>: a picture theme behind the page (the app decides this, so the preview reads it, not the provider).
 // ?embed=1: driven by the playground (playground.html) through postMessage — data, style, theme and CVD in, check
 // results and the page height out.
 import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../src/report-styles/styles/index.css";
 import {
-  buildKeyFigures, expectedTexts, KeyFiguresPage, SAMPLE, sharedKeys, STYLE_TOKENS, StyleProvider, TopBar, useReportStyle,
-  type KeyFiguresInput, type StyleId, type Theme,
+  BACKDROPS, buildKeyFigures, expectedTexts, isBackdropId, KeyFiguresPage, SAMPLE, sharedKeys, STYLE_TOKENS, StyleProvider, TopBar, useReportStyle,
+  type BackdropId, type KeyFiguresInput, type StyleId, type Theme,
 } from "../src/report-styles";
 import { HR_FIXTURE, SERVICE_FIXTURE, STRESS_FIXTURE } from "../src/report-styles/fixtures";
 import { selfCheck } from "./selfcheck";
@@ -17,7 +18,7 @@ const which = params.get("data");
 const initial = which === "people" ? HR_FIXTURE : which === "service" ? SERVICE_FIXTURE : which === "stress" ? STRESS_FIXTURE : SAMPLE;
 // embedded when the URL says so or when the page runs inside a frame (some hosts serve files without the query string)
 const embed = params.get("embed") === "1" || window.self !== window.top;
-const styles = (document.documentElement.dataset.styles ?? "ibcs,showcase,soft,graphic,annual,wallboard,contrast,terminal").split(",");
+const styles = (document.documentElement.dataset.styles ?? "ibcs,showcase,soft,graphic,annual,wallboard,contrast,terminal,canvas").split(",");
 
 // for scripts/check-previews.mjs: what the page must show, from the same view model the page draws
 function expose(data: KeyFiguresInput) {
@@ -25,15 +26,16 @@ function expose(data: KeyFiguresInput) {
   (window as unknown as { __REPORT_STYLES__: unknown }).__REPORT_STYLES__ = {
     expected: expectedTexts(vm), headline: vm.message.flatMap((p) => (p.k ? [p.k] : [])),
     shared: { desktop: sharedKeys(vm, false), phone: sharedKeys(vm, true) }, tokens: STYLE_TOKENS,
+    pictures: BACKDROPS,
   };
 }
 
 type Inbound =
   | { type: "rs:data"; data: KeyFiguresInput }
-  | { type: "rs:set"; style?: StyleId; theme?: Theme; cvd?: boolean };
+  | { type: "rs:set"; style?: StyleId; theme?: Theme; cvd?: boolean; backdrop?: BackdropId | null };
 
 /** Inside the provider: applies the playground's settings, runs the checks after each render, reports back. */
-function Bridge({ data, onData }: { data: KeyFiguresInput; onData(d: KeyFiguresInput): void }) {
+function Bridge({ data, onData, onBackdrop }: { data: KeyFiguresInput; onData(d: KeyFiguresInput): void; onBackdrop(b: BackdropId | null): void }) {
   const { style, theme, cvd, setStyle, setTheme, setCvd } = useReportStyle();
   useEffect(() => {
     const on = (e: MessageEvent<Inbound>) => {
@@ -43,12 +45,13 @@ function Bridge({ data, onData }: { data: KeyFiguresInput; onData(d: KeyFiguresI
         if (e.data.style) setStyle(e.data.style);
         if (e.data.theme) setTheme(e.data.theme);
         if (e.data.cvd != null) setCvd(e.data.cvd);
+        if (e.data.backdrop !== undefined) onBackdrop(e.data.backdrop);
       }
     };
     window.addEventListener("message", on);
     window.parent.postMessage({ type: "rs:ready" }, "*");
     return () => window.removeEventListener("message", on);
-  }, [onData, setStyle, setTheme, setCvd]);
+  }, [onData, onBackdrop, setStyle, setTheme, setCvd]);
   const vm = useMemo(() => {
     try { return buildKeyFigures(data); } catch { return null; }
   }, [data]);
@@ -75,12 +78,13 @@ function Bridge({ data, onData }: { data: KeyFiguresInput; onData(d: KeyFiguresI
 
 function App() {
   const [data, setData] = useState<KeyFiguresInput>(initial);
+  const [backdrop, setBackdrop] = useState<BackdropId | null>(() => { const b = params.get("backdrop"); return isBackdropId(b) ? b : null; });
   useEffect(() => expose(data), [data]);
   return (
-    <StyleProvider styles={styles}>
+    <StyleProvider styles={styles} backdrop={backdrop}>
       <TopBar brand={<>{data.company} <span className="rs-dim">Reports</span></>} />
       <KeyFiguresPage data={data} footnote="Fictitious sample data. Δ% is N/A where the reference is zero or blank; a variance shown as zero has no colour." />
-      {embed && <Bridge data={data} onData={setData} />}
+      {embed && <Bridge data={data} onData={setData} onBackdrop={setBackdrop} />}
     </StyleProvider>
   );
 }

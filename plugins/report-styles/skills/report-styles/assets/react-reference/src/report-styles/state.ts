@@ -1,3 +1,4 @@
+import { BACKDROP_STYLES, BACKDROPS, type BackdropId } from "./backdrops.generated";
 import { STYLE_IDS, type StyleId } from "./tokens.generated";
 
 // Pure rules of the style and theme switches; StyleProvider applies them to the URL and the document.
@@ -33,6 +34,17 @@ export function resolveTheme(params: URLSearchParams, fallback: Theme | "system"
   if (t === "light" || t === "dark") return t;
   if (fallback !== "system") return fallback;
   return prefersDark ? "dark" : "light";
+}
+
+export const BACKDROP_IDS = Object.keys(BACKDROPS) as BackdropId[];
+export const isBackdropId = (b: unknown): b is BackdropId => typeof b === "string" && (BACKDROP_IDS as string[]).includes(b);
+
+/** The picture theme a style gets: the app's, or none when it set none or when the style takes no picture (IBCS and
+ *  Contrast, whatever the app asks for). An unknown id throws, like an unknown style: it is a config error. */
+export function resolveBackdrop(style: StyleId, backdrop: string | null | undefined): BackdropId | null {
+  if (!backdrop) return null;
+  if (!isBackdropId(backdrop)) throw new Error(`report-styles: "${backdrop}" is not a picture theme (${BACKDROP_IDS.join(", ")})`);
+  return BACKDROP_STYLES.includes(style) ? backdrop : null;
 }
 
 /** Whether the URL pins the theme (then a system change is ignored). */

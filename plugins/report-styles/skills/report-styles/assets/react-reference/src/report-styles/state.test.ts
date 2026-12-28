@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { offeredStyles, resolveStyle, resolveTheme, step, themePinned, withParam } from "./state";
+import { BACKDROP_STYLES } from "./backdrops.generated";
+import { STYLE_IDS } from "./tokens.generated";
+import { BACKDROP_IDS, offeredStyles, resolveBackdrop, resolveStyle, resolveTheme, step, themePinned, withParam } from "./state";
 
 const p = (s: string) => new URLSearchParams(s);
 
@@ -19,6 +21,23 @@ describe("style switch", () => {
   it("rejects a config with no known style and drops unknown or repeated ids", () => {
     expect(() => offeredStyles(["poster"])).toThrow();
     expect(offeredStyles(["soft", "x", "soft", "ibcs"])).toEqual(["soft", "ibcs"]);
+  });
+});
+
+describe("picture themes", () => {
+  it("are off unless the app sets one", () => {
+    for (const style of STYLE_IDS) expect(resolveBackdrop(style, undefined)).toBeNull();
+  });
+  it("reach every style except IBCS and Contrast, which take none whatever the app asks for", () => {
+    for (const b of BACKDROP_IDS) {
+      expect(resolveBackdrop("ibcs", b)).toBeNull();
+      expect(resolveBackdrop("contrast", b)).toBeNull();
+      expect(STYLE_IDS.filter((s) => resolveBackdrop(s, b) !== b)).toEqual(["ibcs", "contrast"]);
+    }
+    expect(BACKDROP_STYLES).not.toContain("ibcs");
+  });
+  it("reject an unknown id (a config error)", () => {
+    expect(() => resolveBackdrop("canvas", "beach")).toThrow(/not a picture theme/);
   });
 });
 

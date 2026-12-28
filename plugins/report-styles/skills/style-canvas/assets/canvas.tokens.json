@@ -1,0 +1,428 @@
+{
+  "$description": "Canvas · for Showcases and events: For show, not for decisions: an even grid of near-solid windows with 1 px lines and square corners, monospaced labels, light numerals and one very large figure, optionally over one sharp picture; dark-first. Generated from report-styles/assets/tokens/canvas.json; do not edit.",
+  "color": {
+    "light": {
+      "surface": {
+        "page": {
+          "$value": "#F3F4FA",
+          "$type": "color"
+        },
+        "panel": {
+          "$value": "#FFFFFF",
+          "$type": "color"
+        },
+        "tile": {
+          "$value": "#FFFFFF",
+          "$type": "color"
+        },
+        "edge": {
+          "$value": "#C5CAE4",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "color"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "#1B2140",
+          "$type": "color"
+        },
+        "secondary": {
+          "$value": "#555D8A",
+          "$type": "color"
+        },
+        "onAccent": {
+          "$value": "#FFFFFF",
+          "$type": "color"
+        }
+      },
+      "impact": {
+        "good": {
+          "$value": "#1D7A3A",
+          "$type": "color"
+        },
+        "bad": {
+          "$value": "#C2331F",
+          "$type": "color"
+        },
+        "neutral": {
+          "$value": "#1E62C8",
+          "$type": "color"
+        },
+        "cvd": {
+          "good": {
+            "$value": "#0B7686",
+            "$type": "color"
+          },
+          "bad": {
+            "$value": "#C2331F",
+            "$type": "color"
+          },
+          "neutral": {
+            "$value": "#1E62C8",
+            "$type": "color"
+          }
+        }
+      },
+      "scenario": {
+        "ac": {
+          "$value": "#3F449E",
+          "$type": "color"
+        },
+        "py": {
+          "$value": "#A6ABDA",
+          "$type": "color"
+        },
+        "pl": {
+          "$value": "#3F449E",
+          "$type": "color"
+        },
+        "fc": {
+          "$value": "#3F449E",
+          "$type": "color"
+        }
+      },
+      "accent": {
+        "primary": {
+          "$value": "#4A4FB0",
+          "$type": "color"
+        },
+        "highlight": {
+          "$value": "#4A4FB0",
+          "$type": "color"
+        }
+      },
+      "chart": {
+        "axis": {
+          "$value": "#8A90B8",
+          "$type": "color"
+        },
+        "grid": {
+          "$value": "#E3E6F2",
+          "$type": "color"
+        },
+        "label": {
+          "$value": "#1B2140",
+          "$type": "color"
+        }
+      }
+    },
+    "dark": {
+      "surface": {
+        "page": {
+          "$value": "#060B1E",
+          "$type": "color"
+        },
+        "panel": {
+          "$value": "#060B1E",
+          "$type": "color"
+        },
+        "tile": {
+          "$value": "#060B1E",
+          "$type": "color"
+        },
+        "edge": {
+          "$value": "#34406F",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "color"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "#FFCEAD",
+          "$type": "color"
+        },
+        "secondary": {
+          "$value": "#97A3D6",
+          "$type": "color"
+        },
+        "onAccent": {
+          "$value": "#060B1E",
+          "$type": "color"
+        }
+      },
+      "impact": {
+        "good": {
+          "$value": "#8CC79A",
+          "$type": "color"
+        },
+        "bad": {
+          "$value": "#F0805A",
+          "$type": "color"
+        },
+        "neutral": {
+          "$value": "#7FB0FF",
+          "$type": "color"
+        },
+        "cvd": {
+          "good": {
+            "$value": "#6CCBD6",
+            "$type": "color"
+          },
+          "bad": {
+            "$value": "#F0805A",
+            "$type": "color"
+          },
+          "neutral": {
+            "$value": "#7FB0FF",
+            "$type": "color"
+          }
+        }
+      },
+      "scenario": {
+        "ac": {
+          "$value": "#FFCEAD",
+          "$type": "color"
+        },
+        "py": {
+          "$value": "#7D82D9",
+          "$type": "color"
+        },
+        "pl": {
+          "$value": "#FFCEAD",
+          "$type": "color"
+        },
+        "fc": {
+          "$value": "#FFCEAD",
+          "$type": "color"
+        }
+      },
+      "accent": {
+        "primary": {
+          "$value": "#979CEC",
+          "$type": "color"
+        },
+        "highlight": {
+          "$value": "#979CEC",
+          "$type": "color"
+        }
+      },
+      "chart": {
+        "axis": {
+          "$value": "#34406F",
+          "$type": "color"
+        },
+        "grid": {
+          "$value": "#252E56",
+          "$type": "color"
+        },
+        "label": {
+          "$value": "#FFCEAD",
+          "$type": "color"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "text": {
+        "$value": "\"JetBrains Mono\", ui-monospace, monospace",
+        "$type": "fontFamily"
+      },
+      "display": {
+        "$value": "\"JetBrains Mono\", ui-monospace, monospace",
+        "$type": "fontFamily"
+      },
+      "figures": {
+        "$value": "\"Source Sans 3\", system-ui, sans-serif",
+        "$type": "fontFamily"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$value": 400,
+        "$type": "fontWeight"
+      },
+      "emphasis": {
+        "$value": 400,
+        "$type": "fontWeight"
+      },
+      "display": {
+        "$value": 300,
+        "$type": "fontWeight"
+      }
+    },
+    "size": {
+      "message": {
+        "$value": "15px",
+        "$type": "dimension"
+      },
+      "title": {
+        "$value": "14px",
+        "$type": "dimension"
+      },
+      "body": {
+        "$value": "14px",
+        "$type": "dimension"
+      },
+      "label": {
+        "$value": "12px",
+        "$type": "dimension"
+      },
+      "footnote": {
+        "$value": "12px",
+        "$type": "dimension"
+      },
+      "figure": {
+        "$value": "42px",
+        "$type": "dimension"
+      },
+      "hero": {
+        "$value": "112px",
+        "$type": "dimension"
+      }
+    }
+  },
+  "radius": {
+    "hero": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "panel": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "tile": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "control": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "mark": {
+      "$value": "0px",
+      "$type": "dimension"
+    }
+  },
+  "density": {
+    "gap": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "pad": {
+      "$value": "18px",
+      "$type": "dimension"
+    },
+    "maxVisuals": {
+      "$value": 3,
+      "$type": "number"
+    },
+    "tilesPerRow": {
+      "$value": 4,
+      "$type": "number"
+    },
+    "phoneScale": {
+      "$value": 0.75,
+      "$type": "number"
+    }
+  },
+  "motion": {
+    "duration": {
+      "$value": "0ms",
+      "$type": "duration"
+    },
+    "easing": {
+      "$value": "linear",
+      "$type": "string"
+    }
+  },
+  "$extensions": {
+    "report-styles": {
+      "meta": {
+        "id": "canvas",
+        "label": "Canvas",
+        "persona": "for Showcases and events",
+        "summary": "For show, not for decisions: an even grid of near-solid windows with 1 px lines and square corners, monospaced labels, light numerals and one very large figure, optionally over one sharp picture; dark-first.",
+        "brandSlot": "color.*.accent.*"
+      },
+      "chart": {
+        "scenarioEncoding": "hue",
+        "gridlines": "faint",
+        "timeSeries": "canvas-line",
+        "variance": "canvas-row",
+        "structure": "canvas-meters",
+        "kpi": "canvas-tile",
+        "allowed": [],
+        "onRequest": [],
+        "banned": [
+          "pie",
+          "ring",
+          "gauge",
+          "funnel",
+          "radar",
+          "traffic-light",
+          "pseudo-3d",
+          "waffle",
+          "pictogram",
+          "area-scaled-icons",
+          "truncated-axis"
+        ],
+        "relaxes": [
+          {
+            "rule": "SI 1.1",
+            "what": "One decorative picture behind the page, showing in the gaps between the windows (picture themes; off unless the app asks for one).",
+            "why": "The picture is what a showcase or an event page is remembered by; it carries no information.",
+            "condition": "Dark theme on screen only, never in print; every text sits on a window that is at least 90 % solid; the picture's credit is on the page, unless the picture is original work."
+          },
+          {
+            "rule": "SI 1.2",
+            "what": "A dark coloured page and coloured windows (light theme: a tinted page with white windows).",
+            "why": "The windows take the picture's darkest colour so page and picture read as one.",
+            "condition": "Text keeps 4.5:1 on a window over a pure white and a pure black picture, checked by the build; print is always light."
+          },
+          {
+            "rule": "SI 2.1",
+            "what": "1 px lines around every window, an accent line around the main one, square corners.",
+            "why": "The line separates a window from the picture; chrome only, no shadow, glow or blur."
+          },
+          {
+            "rule": "SI 2.2",
+            "what": "AC and the window titles in the theme's own colours instead of neutral greys.",
+            "why": "Few colours, taken from the picture.",
+            "condition": "Never green or red; impact colours keep their meaning."
+          },
+          {
+            "rule": "SI 2.3",
+            "what": "Monospaced labels (JetBrains Mono) and light-weight numerals.",
+            "why": "The look of a tiled desktop; figures stay tabular."
+          },
+          {
+            "rule": "SI 3.1",
+            "what": "Faint horizontal gridlines on the line chart, values only at the line end and in the Δ% row.",
+            "why": "A smooth line reads against levels.",
+            "condition": "Gridlines or full data labels on a visual, never both."
+          },
+          {
+            "rule": "CO 1.1",
+            "what": "One very large figure (up to 112 px) in the main window, repeating the first KPI; KPI values 42 px.",
+            "why": "Read from a stand or a stage; one thing to remember.",
+            "condition": "It repeats a number of the shared set, never adds one."
+          },
+          {
+            "rule": "CO 1.3",
+            "what": "At most 3 visuals a page.",
+            "why": "The page is looked at, not studied; detail lives in the IBCS page."
+          },
+          {
+            "rule": "UN 3.2",
+            "what": "Scenarios by hue and line (AC a solid line, PY dotted; in the ranking PY a tick on the AC bar) instead of fill pattern.",
+            "why": "The page compares AC with one reference only.",
+            "condition": "Hue separates AC from ONE reference; any further scenario keeps its IBCS fill; both scenarios are named in the subtitle."
+          },
+          {
+            "rule": "CH 4.1",
+            "what": "The line chart keeps its own value scale instead of one px per unit across the page.",
+            "why": "A line is read against its labelled gridlines, not by comparing lengths with the ranking's bars.",
+            "condition": "Gridlines start at zero and are labelled; bars and columns of one unit still share one scale."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import type { StyleParts } from "../ReportPage";
 import type { StyleId } from "../tokens.generated";
 import type { KeyFiguresVM } from "../viewModel";
 import { annualParts } from "./annual";
+import { canvasParts } from "./canvas";
 import { contrastParts } from "./contrast";
 import { graphicParts } from "./graphic";
 import { ibcsParts } from "./ibcs";
@@ -22,4 +23,5 @@ export const STYLE_PARTS: Record<StyleId, PartsFactory> = {
   wallboard: wallboardParts,
   contrast: contrastParts,
   terminal: terminalParts,
+  canvas: canvasParts,
 };

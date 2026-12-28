@@ -11,6 +11,7 @@ Stdlib only. Optional:
   REQUIRE_PUBLISH=1 fails while internal working files (BRIEF.md) are still in the repo.
 """
 
+import importlib.util
 import json
 import os
 import re
@@ -26,7 +27,8 @@ PLUGINS = ROOT / "plugins"
 DENYLIST = ROOT / "tests" / "private-denylist.txt"
 SKILLS = PLUGINS / "report-styles" / "skills"
 BUILD = SKILLS / "report-styles" / "scripts" / "build_styles.py"
-STYLES = ("ibcs", "showcase", "soft", "graphic", "annual", "wallboard", "contrast", "terminal")
+STYLES = ("ibcs", "showcase", "soft", "graphic", "annual", "wallboard", "contrast", "terminal", "canvas")
+BACKDROPS = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((SKILLS / "report-styles" / "assets" / "tokens" / "backdrops").glob("*.json"))}
 INTERNAL = {"BRIEF.md"}  # working files that are removed before publishing (and are not scanned until then)
 
 SKIP_SCAN = {"LICENSE-CC-BY-SA-4.0", "LICENSE-MIT"}
@@ -105,6 +107,23 @@ def skills_of(plugin):
 
 def run_script(*args, cwd=None):
     return subprocess.run([sys.executable, "-I", "-B", *map(str, args)], capture_output=True, text=True, cwd=cwd)
+
+
+def build_module():
+    spec = importlib.util.spec_from_file_location("build_styles", BUILD)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def theme_source(sid, theme):
+    """The colours a Power BI theme is made from, and the name its Deneb overrides share: the style's own, or for a
+    Canvas picture theme (canvas-<backdrop>-pbi-theme-…) the picture theme's when it brings colours."""
+    colours = json.loads((SKILLS / "report-styles" / "assets" / "tokens" / f"{sid}.json").read_text())["color"]
+    backdrop = theme.name.split("-pbi-theme-")[0].removeprefix(sid).lstrip("-")
+    if backdrop and "color" in BACKDROPS[backdrop]:
+        return BACKDROPS[backdrop]["color"], f"{sid}-{backdrop}"
+    return colours, sid
 
 
 def skills_repo():
@@ -231,14 +250,14 @@ class GeneratedAssets(unittest.TestCase):
 
     def test_themes_carry_the_tokens_impact_colours(self):
         for sid in STYLES:
-            tok = json.loads((SKILLS / "report-styles" / "assets" / "tokens" / f"{sid}.json").read_text())
             for theme in (SKILLS / f"style-{sid}" / "assets" / "power-bi").glob("*.json"):
                 mode = "dark" if "-dark" in theme.name else "light"
-                imp = tok["color"][mode]["impact"]
+                colours = theme_source(sid, theme)[0][mode]
+                imp = colours["impact"]
                 imp = imp["cvd"] if theme.stem.endswith("-cvd") else imp
                 t = json.loads(theme.read_text())
                 self.assertEqual((t["good"], t["bad"], t["neutral"]), (imp["good"], imp["bad"], imp["neutral"]), theme.name)
-                self.assertEqual(t["dataColors"][:2], [tok["color"][mode]["scenario"]["ac"], tok["color"][mode]["scenario"]["py"]])
+                self.assertEqual(t["dataColors"][:2], [colours["scenario"]["ac"], colours["scenario"]["py"]])
 
     def test_design_md_follows_the_format(self):
         """Each DESIGN.md against the rules of google-labs-code/design.md (alpha) that its linter enforces."""
@@ -276,6 +295,65 @@ class GeneratedAssets(unittest.TestCase):
             self.assertEqual("Not IBCS-compliant" in body, sid != "ibcs", sid)
 
 
+class PictureThemes(unittest.TestCase):
+    """The optional picture layer: which styles take one, what it may not change, and where its pictures come from."""
+
+    def test_ibcs_never_takes_a_picture(self):
+        b = build_module()
+        self.assertNotIn("ibcs", b.BACKDROP_WINDOWS)
+        self.assertIn("ibcs", b.BACKDROP_REFUSED)
+        styles = {sid: json.loads((b.TOKENS / f"{sid}.json").read_text()) for sid in STYLES}
+        b.BACKDROP_WINDOWS["ibcs"] = 0.97  # even asked for, the build refuses it
+        self.assertTrue(any("IBCS style never takes a picture" in e for e in b.check_backdrops(styles, BACKDROPS)))
+        css = (b.REACT / "styles" / "backdrops.css").read_text()
+        self.assertNotIn('data-style="ibcs"', css)
+        self.assertNotIn('data-style="contrast"', css)
+
+    def test_contrast_is_left_out_because_its_borders_fail_on_a_picture(self):
+        b = build_module()
+        contrast = json.loads((b.TOKENS / "contrast.json").read_text())
+        self.assertIn("contrast", b.BACKDROP_REFUSED)
+        errs = b.check_on_picture(contrast, 0.97)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("window border", errs[0])
+
+    def test_windows_keep_contrast_on_the_brightest_picture(self):
+        b = build_module()
+        soft = json.loads((b.TOKENS / "soft.json").read_text())
+        self.assertEqual(b.check_on_picture(soft, b.BACKDROP_WINDOWS["soft"]), [])
+        self.assertTrue(b.check_on_picture(soft, 0.6), "a thin window must fail, or the check proves nothing")
+
+    def test_the_layer_is_screen_only_and_off_by_default(self):
+        styles = SKILLS / "report-styles" / "assets" / "react-reference" / "src" / "report-styles" / "styles"
+        css = (styles / "backdrops.css").read_text()
+        self.assertTrue(css.split("\n", 1)[1].startswith("@media screen {"))
+        for name in ("backdrops.css", "backdrop-layer.css"):
+            for line in (styles / name).read_text().splitlines():
+                if line.lstrip().startswith(("[data-style", "[data-theme", "html[")):
+                    self.assertIn("[data-backdrop", line, f"{name}: {line}")
+
+    def test_every_picture_has_a_credit_or_is_original(self):
+        notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+        pictures = SKILLS / "report-styles" / "assets" / "react-reference" / "src" / "report-styles" / "backdrops"
+        self.assertEqual({b["picture"]["file"] for b in BACKDROPS.values()}, {p.name for p in pictures.iterdir()})
+        for bid, b in BACKDROPS.items():
+            pic = b["picture"]
+            self.assertTrue(pic["rights"], bid)
+            self.assertNotEqual(bool(pic.get("credit")), pic.get("original") is True, f"{bid}: a credit or original, not both")
+            entry = notice.partition(f"\n  {pic['file']} ")[2].partition("\n  dusk.jpg")[0].partition("\n\n")[0]
+            self.assertTrue(entry, f"{bid}: no entry in NOTICE")
+            self.assertEqual("Original work made for this repository" in entry, "original" in pic, bid)
+
+    def test_a_picture_without_a_credit_or_statement_fails_the_build(self):
+        b = build_module()
+        styles = {sid: json.loads((b.TOKENS / f"{sid}.json").read_text()) for sid in STYLES}
+        dusk = BACKDROPS["dusk"]
+        bare = {k: v for k, v in dusk["picture"].items() if k != "credit"}
+        for picture, ok in ((dusk["picture"], True), (bare | {"original": True}, True), (bare, False), (dusk["picture"] | {"original": True}, False)):
+            errs = b.check_backdrops(styles, {"dusk": dusk | {"picture": picture}})
+            self.assertEqual(not any("either a credit or original" in e for e in errs), ok, picture)
+
+
 # ibcs_lint findings a style's theme is expected to raise: each is one of the style's documented relaxations.
 # Lint reports Showcase's amber/slate series under SI 2.2 (colour for series); the style's UN 3.2 covers it.
 LINT_ALIASES = {"showcase": {"SI 2.2": "UN 3.2"}}
@@ -307,7 +385,7 @@ class Consumers(unittest.TestCase):
             relaxed = {r["rule"] for r in tok["chart"]["relaxes"]}
             for theme in sorted((SKILLS / f"style-{sid}" / "assets" / "power-bi").glob("*.json")):
                 mode = "dark" if "-dark" in theme.name else "light"
-                overrides = SKILLS / f"style-{sid}" / "assets" / "deneb" / f"{sid}-{mode}.overrides.json"
+                overrides = SKILLS / f"style-{sid}" / "assets" / "deneb" / f"{theme_source(sid, theme)[1]}-{mode}.overrides.json"
                 r = run_script(lint, "theme", theme, "--overrides", overrides, "--format", "json")
                 findings = json.loads(r.stdout)
                 findings = findings.get("findings", findings) if isinstance(findings, dict) else findings

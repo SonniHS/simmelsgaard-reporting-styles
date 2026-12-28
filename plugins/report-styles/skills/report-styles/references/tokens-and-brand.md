@@ -37,6 +37,18 @@ the ratio, when the brand breaks a rule; for example an accent in the green or r
 clearly stronger than PY. Impact colours are never in a brand slot. Fonts: add the font files to `fonts.css`
 (self-hosted; no third-party request on page load) and put the family first in `typography.family.*`.
 
+## Adding a picture theme
+
+1. `react-reference/src/report-styles/backdrops/<id>.jpg`: 2560 px wide, under 600 kB, metadata stripped. Dark, with
+   depth, no hard outlines, no people, logos or text; its rights checked at the original source.
+2. `assets/tokens/backdrops/<id>.json` against `backdrop.schema.json`: `id`, `label`, `picture` (`file`, `position`,
+   `rights`, and `credit` with `source`, or `original: true` for your own work), and optionally `color.light` and `color.dark` in the roles above, used by Canvas only.
+3. Add the picture to your notices, run the build, and run `check-previews.mjs --backdrop <id>`.
+
+No code changes. The build checks the colours over pure white and pure black, so it need not look at the picture.
+Which styles accept a picture, and how solid their windows are, is `BACKDROP_WINDOWS` and `BACKDROP_REFUSED` in the
+build script; do not add `ibcs` or an AAA style.
+
 ## Adding a style
 
 1. `assets/tokens/<id>.json` — add the id to the schema's enum and to `STYLE_IDS` in the build script; fill both

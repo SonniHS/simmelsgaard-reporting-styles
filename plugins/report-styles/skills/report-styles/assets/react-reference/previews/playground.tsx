@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./playground.css";
-import { SAMPLE, STYLE_IDS, STYLE_TOKENS, type KeyFiguresInput, type Kind, type Polarity, type StyleId, type Theme } from "../src/report-styles";
+import { BACKDROPS, BACKDROP_IDS, BACKDROP_STYLES, SAMPLE, STYLE_IDS, STYLE_TOKENS, type BackdropId, type KeyFiguresInput, type Kind, type Polarity, type StyleId, type Theme } from "../src/report-styles";
 import { HR_FIXTURE, SERVICE_FIXTURE, STRESS_FIXTURE } from "../src/report-styles/fixtures";
 import type { CheckResult } from "./selfcheck";
 
@@ -68,6 +68,7 @@ function Playground() {
   const [style, setStyle] = useState<StyleId>("ibcs");
   const [theme, setTheme] = useState<Theme>(window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const [cvd, setCvd] = useState(false);
+  const [backdrop, setBackdrop] = useState<BackdropId | null>(null);
   const [width, setWidth] = useState(1280);
   const [tab, setTab] = useState<"form" | "json">("form");
   const [json, setJson] = useState(() => JSON.stringify(SAMPLE, null, 2));
@@ -87,11 +88,11 @@ function Playground() {
 
   // send data and settings to the report; it answers with checks and its height
   useEffect(() => { if (errors.length === 0) post({ type: "rs:data", data }); }, [data, errors, post]);
-  useEffect(() => { post({ type: "rs:set", style, theme, cvd }); }, [style, theme, cvd, post]);
+  useEffect(() => { post({ type: "rs:set", style, theme, cvd, backdrop }); }, [style, theme, cvd, backdrop, post]);
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
-      if (e.data?.type === "rs:ready") { setStalled(false); post({ type: "rs:set", style, theme, cvd }); if (validate(data).length === 0) post({ type: "rs:data", data }); }
+      if (e.data?.type === "rs:ready") { setStalled(false); post({ type: "rs:set", style, theme, cvd, backdrop }); if (validate(data).length === 0) post({ type: "rs:data", data }); }
       if (e.data?.type === "rs:checks") {
         setChecks(e.data.results);
         setFrameH(e.data.height);
@@ -101,7 +102,7 @@ function Playground() {
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
-  }, [data, style, theme, cvd, post]);
+  }, [data, style, theme, cvd, backdrop, post]);
   // a report that never answers (blocked frame, failed script) is reported instead of a silent blank
   useEffect(() => { const t = window.setTimeout(() => setStalled((s) => s || checks === null), 8000); return () => window.clearTimeout(t); }, [checks]);
   useLayoutEffect(() => {
@@ -151,6 +152,12 @@ function Playground() {
           </label>
           <p className="pg-note">{style === "ibcs" ? "Follows the IBCS® Standards." : "Not IBCS-compliant: borrows elements of the IBCS notation and relaxes its presentation rules."}</p>
           <div className="pg-row">Theme <Seg<Theme> label="Theme" items={[{ v: "light" as Theme, label: "Light" }, { v: "dark" as Theme, label: "Dark" }]} value={theme} onChange={setTheme} /></div>
+          <label className="pg-row">Picture
+            <select value={backdrop ?? ""} onChange={(e) => setBackdrop((e.target.value || null) as BackdropId | null)}>
+              <option value="">none</option>{BACKDROP_IDS.map((b) => <option key={b} value={b}>{BACKDROPS[b].label}</option>)}
+            </select>
+          </label>
+          {backdrop && (!BACKDROP_STYLES.includes(style) || theme === "light") && <p className="pg-note">{BACKDROP_STYLES.includes(style) ? "A picture shows in the dark theme only." : `${STYLE_TOKENS[style].meta.label} never takes a picture.`}</p>}
           <div className="pg-row">Width <Seg<number> label="Width" items={WIDTHS} value={width} onChange={setWidth} /></div>
           <label className="pg-row pg-check"><input type="checkbox" checked={cvd} onChange={(e) => setCvd(e.target.checked)} /> Colour-blind-safe colours (CVD)</label>
         </section>
@@ -257,7 +264,7 @@ function Playground() {
       <main className="pg-stage" ref={stage}>
         <div className="pg-bar">
           <span>{STYLE_TOKENS[style].meta.label} · {theme} · {width} px{scale < 1 ? ` (shown at ${Math.round(scale * 100)} %)` : ""}</span>
-          <a href={`index.html?style=${style}&theme=${theme}`} target="_blank" rel="noreferrer">Open the page alone</a>
+          <a href={`index.html?style=${style}&theme=${theme}${backdrop ? `&backdrop=${backdrop}` : ""}`} target="_blank" rel="noreferrer">Open the page alone</a>
         </div>
         <div className="pg-frame" style={{ width: width * scale, height: frameH * scale }}>
           <iframe ref={frame} title="Report preview" src={src}

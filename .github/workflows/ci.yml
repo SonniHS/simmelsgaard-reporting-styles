@@ -45,7 +45,7 @@ jobs:
 
   components:
     name: Reference components
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.56.1 has no Chromium for Ubuntu 26.04
     defaults:
       run:
         working-directory: plugins/report-styles/skills/report-styles/assets/react-reference
@@ -71,6 +71,8 @@ jobs:
           npm run check-previews -- --data people
           npm run check-previews -- --data service
           npm run check-previews -- --data stress
+          npm run check-previews -- --backdrop night-sky
+          npm run check-previews -- --backdrop dusk --data stress
         env:
           REPORT_STYLES_BROWSER: chromium
 

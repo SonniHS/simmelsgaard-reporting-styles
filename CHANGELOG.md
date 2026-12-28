@@ -6,6 +6,16 @@ All notable changes to this marketplace and its plugin. The format follows
 ## [Unreleased]
 
 ### Added
+- Style **Canvas · for Showcases and events** (`style-canvas`): for show, not for decisions, and not IBCS-compliant.
+  Near-solid windows with 1 px lines, monospaced labels, light numerals and one very large figure; dark-first, with a
+  plain light version, a colour-blind-safe set, Power BI themes and Deneb overrides.
+- **Picture themes**, an optional layer beside style and theme: `<StyleProvider backdrop="night-sky">` or `"dusk"` puts
+  one picture behind the page. Off by default; dark theme on screen only, never in print. Canvas, Showcase, Soft,
+  Graphic, Annual, Wallboard and Terminal accept one; IBCS and Contrast never do. The build checks every colour on the
+  windows over a pure white and a pure black picture, so the check also holds for a picture added later. A new picture
+  theme is one data file and one picture. See [docs/canvas.md](docs/canvas.md).
+- `check-previews.mjs --backdrop <id>`: the picture shows only where it may, its credit (if it needs one) is on the page, and no text
+  sits on the picture itself. The playground has a picture selector.
 - CI lints every style's DESIGN.md with Google's linter (`@google/design.md` 0.4.0); any error or warning fails.
 
 ### Changed

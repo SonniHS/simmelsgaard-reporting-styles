@@ -35,6 +35,9 @@ same scale) and relaxes the IBCS rules listed below. Where IBCS compliance is re
 - 2 px borders on tiles and cards; a 3 px focus ring; a 3 px axis; no thin lines that carry meaning.
 - Plain words: "Change", "Previous year", with AC and PY in the legend.
 
+This style never takes a picture theme (`backdrop`): its white window border would have 1:1 contrast on a white part of
+a picture, below the 3:1 a border needs. The page stays plain black or white.
+
 ## What it relaxes (exact wording in the token file)
 
 - **SI 2.1** 2 px borders around tiles and cards; **SI 2.3** a low-vision typeface; **CO 1.1** larger text;

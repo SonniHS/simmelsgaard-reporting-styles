@@ -5,7 +5,7 @@
     "url": "https://github.com/SonniHS"
   },
   "metadata": {
-    "description": "Presentation styles for reports built on the IBCS® notation — IBCS (the only IBCS-compliant one), Showcase, Soft, Graphic, Annual, Wallboard, Contrast and Terminal — in light and dark, with the same numbers and one page layout in every style.",
+    "description": "Presentation styles for reports built on the IBCS® notation — IBCS (the only IBCS-compliant one), Showcase, Soft, Graphic, Annual, Wallboard, Contrast, Terminal and Canvas — in light and dark, with the same numbers and one page layout in every style.",
     "version": "1.4.0"
   },
   "allowCrossMarketplaceDependenciesOn": [
@@ -15,7 +15,7 @@
     {
       "name": "report-styles",
       "source": "./plugins/report-styles",
-      "description": "Eight report styles in light and dark — IBCS (the only IBCS-compliant one) plus seven that borrow its notation: a style and theme switch, one shared page layout, a reconcile test, tokens with contrast guardrails, React components, Power BI themes, Deneb overrides and a playground.",
+      "description": "Nine report styles in light and dark — IBCS (the only IBCS-compliant one) plus eight that borrow its notation: a style and theme switch, optional picture themes, one shared page layout, a reconcile test, tokens with contrast guardrails, React components, Power BI themes, Deneb overrides and a playground.",
       "category": "data-visualization",
       "tags": [
         "ibcs",

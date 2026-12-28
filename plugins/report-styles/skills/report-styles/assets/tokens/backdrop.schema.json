@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report-styles/backdrop.schema.json",
+  "title": "Picture theme (backdrop)",
+  "description": "One sharp picture behind the page, as an optional layer beside style and theme. One file per picture in tokens/backdrops/, the picture itself in react-reference/src/report-styles/backdrops/. Which styles accept a picture, and how solid their windows are, is set in scripts/build_styles.py (BACKDROP_WINDOWS, BACKDROP_REFUSED).",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "picture"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Same as the file name."
+    },
+    "label": {
+      "type": "string"
+    },
+    "picture": {
+      "type": "object",
+      "required": [
+        "file",
+        "position",
+        "rights"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "credit"
+          ]
+        },
+        {
+          "required": [
+            "original"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.(jpg|png|webp)$",
+          "description": "2560 px wide, under 600 kB. JPEG also works as a Power BI page background."
+        },
+        "position": {
+          "type": "string",
+          "pattern": "^\\d+% \\d+%$",
+          "description": "CSS background-position: the part to keep in view when the window crops the picture."
+        },
+        "credit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shown in the page footer whenever the picture is. Required unless the picture is original."
+        },
+        "original": {
+          "const": true,
+          "description": "In place of a credit: the picture is original work made for this repository, with no third-party material in it. The page shows no credit line."
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Where the picture and its terms are; the credit links to it."
+        },
+        "rights": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the picture may be used, and what it asks for."
+        }
+      }
+    },
+    "color": {
+      "type": "object",
+      "required": [
+        "light",
+        "dark"
+      ],
+      "additionalProperties": false,
+      "description": "The colours Canvas takes with this picture; leave out to keep Canvas' own. Every other style keeps its own colours.",
+      "properties": {
+        "light": {
+          "$ref": "contract.schema.json#/$defs/colorSet"
+        },
+        "dark": {
+          "$ref": "contract.schema.json#/$defs/colorSet"
+        }
+      }
+    }
+  }
+}

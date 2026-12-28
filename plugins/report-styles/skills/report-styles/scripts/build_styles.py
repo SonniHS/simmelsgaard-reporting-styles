@@ -20,6 +20,13 @@ Generated, never edited by hand:
   ../style-<id>/assets/power-bi/<id>-pbi-theme-<mode>[-cvd].json     Power BI report themes
   ../style-<id>/assets/deneb/<id>-<mode>.overrides.json              overrides for ibcs-deneb's sync_tokens.py
 Every style gets all four themes and both overrides files, IBCS included, so the Power BI assets are complete here.
+
+Picture themes (an optional layer beside style and theme) come from assets/tokens/backdrops/<id>.json, one file per
+picture, against assets/tokens/backdrop.schema.json. They generate, and change nothing else:
+  assets/react-reference/src/report-styles/backdrops.generated.ts    the pictures, and the styles that accept one
+  assets/react-reference/src/report-styles/styles/backdrops.css      the picture, the window colours per style
+  ../style-canvas/assets/power-bi/canvas-<backdrop>-pbi-theme-*.json  Canvas themes with see-through windows
+  ../style-canvas/assets/deneb/canvas-<backdrop>-<mode>.overrides.json  when the picture brings its own colours
 """
 from __future__ import annotations
 
@@ -34,9 +41,24 @@ SKILL = Path(__file__).resolve().parent.parent
 SKILLS = SKILL.parent
 TOKENS = SKILL / "assets" / "tokens"
 REACT = SKILL / "assets" / "react-reference" / "src" / "report-styles"
-STYLE_IDS = ("ibcs", "showcase", "soft", "graphic", "annual", "wallboard", "contrast", "terminal")
+STYLE_IDS = ("ibcs", "showcase", "soft", "graphic", "annual", "wallboard", "contrast", "terminal", "canvas")
 MODES = ("light", "dark")
 PBI_SCHEMA = "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.157.json"
+
+# Picture themes: how solid a style's windows are over a picture (dark theme only), or why it takes none. Every style
+# is in exactly one of the two. The other styles sit a little more solid than Canvas: the picture is not their idea.
+BACKDROP_WINDOWS = {"canvas": 0.90, "showcase": 0.92, "soft": 0.92, "graphic": 0.92, "annual": 0.92, "wallboard": 0.92, "terminal": 0.92}
+BACKDROP_REFUSED = {
+    "ibcs": "It is the style that follows the IBCS Standards, and a decorative picture breaks SI 1.1 and SI 1.2.",
+    "contrast": "Its AAA promise does not hold: a white window border on a white part of a picture has 1:1 contrast.",
+}
+# What any style relaxes on top of its own list while a picture is on (exported with the pictures, and in the skills)
+BACKDROP_RELAXES = [
+    {"rule": "SI 1.1", "what": "One decorative picture behind the page.", "why": "For showcases and events; it carries no information.",
+     "condition": "Only when the app asks for it, in the dark theme on screen, never in print; its credit is on the page, unless the picture is original work."},
+    {"rule": "SI 1.2", "what": "Slightly see-through windows under every text, tile and card.", "why": "They keep the text readable on any picture.",
+     "condition": "At least 88 % solid; contrast is checked over a pure white and a pure black picture."},
+]
 
 
 def rgb(paint: str, over: tuple[float, float, float] | None = None) -> tuple[float, float, float]:
@@ -111,6 +133,8 @@ def check_colors(sid: str, mode: str, c: dict, level: str = "AA") -> list[str]:
     need("text.primary", c["text"]["primary"], text_min)
     need("text.secondary", c["text"]["secondary"], text_min)
     need("chart.label", c["chart"]["label"], text_min)
+    if sid.startswith("canvas/"):  # Canvas writes its window titles in the accent colour, so there the accent is text
+        need("accent.primary (window titles)", c["accent"]["primary"], text_min)
     r = contrast(rgb(c["text"]["onAccent"]), rgb(c["accent"]["primary"]))
     if r < text_min:
         errs.append(f"{sid}: text.onAccent on accent.primary {r:.2f}:1 < {text_min}:1")
@@ -147,6 +171,101 @@ def check_colors(sid: str, mode: str, c: dict, level: str = "AA") -> list[str]:
         if s > 0.25 and (in_band(h, *HUE["good"]) or in_band(h, *HUE["bad"])):
             errs.append(f"{sid}: accent.{key} {c['accent'][key]} sits in an impact hue family (green or red)")
     return errs
+
+
+def composite(paint: str, alpha: float, over: tuple[float, float, float]) -> str:
+    """A window colour at `alpha` over a picture colour, as an opaque hex."""
+    return "#" + "".join(f"{round((alpha * c + (1 - alpha) * o) * 255):02X}" for c, o in zip(rgb(paint), over))
+
+
+def check_on_picture(style: dict, alpha: float) -> list[str]:
+    """The dark colours on windows of `alpha` over a picture. Pure white and pure black are the brightest and darkest
+    a picture can be, so passing both holds for every part of every picture, also one added later. A style at level
+    AAA must also tell its window borders from the picture (3:1): its readers rely on them."""
+    sid, c, level = style["meta"]["id"], style["color"]["dark"], style["meta"].get("level", "AA")
+    errs: list[str] = []
+    for name, over in (("white", (1.0, 1.0, 1.0)), ("black", (0.0, 0.0, 0.0))):
+        lifted = {k: composite(solid(c["surface"][k], c["surface"]["page"]), alpha, over) for k in ("page", "panel", "tile")}
+        for ground in sorted(set(lifted.values())):
+            on = c | {"surface": c["surface"] | {"page": ground, "panel": "transparent"}}
+            errs += check_colors(f"{sid}/dark on a {name} picture", "dark", on, level)
+        if level == "AAA":
+            r = contrast(rgb(c["surface"]["edge"]), over)
+            if r < 3:
+                errs.append(f"{sid}/dark on a {name} picture: window border {c['surface']['edge']} {r:.2f}:1 < 3:1")
+    return errs
+
+
+def with_colours(canvas: dict, backdrop: dict) -> dict:
+    """Canvas in a picture theme's colours (its own when the theme brings none)."""
+    return canvas | {"color": backdrop.get("color", canvas["color"])}
+
+
+def check_backdrops(styles: dict, backdrops: dict) -> list[str]:
+    errs: list[str] = []
+    if "ibcs" in BACKDROP_WINDOWS:
+        errs.append("backdrops: the IBCS style never takes a picture (SI 1.1, SI 1.2)")
+    if sorted([*BACKDROP_WINDOWS, *BACKDROP_REFUSED]) != sorted(styles):
+        errs.append("backdrops: every style belongs in exactly one of BACKDROP_WINDOWS and BACKDROP_REFUSED")
+    for sid, alpha in BACKDROP_WINDOWS.items():
+        if not 0.88 <= alpha <= 0.97:
+            errs.append(f"backdrops: {sid} windows {alpha} outside 0.88 to 0.97")
+        errs += check_on_picture(styles[sid], alpha)
+    for bid, b in backdrops.items():
+        if b["id"] != bid:
+            errs.append(f"backdrops/{bid}: id is {b['id']!r}")
+        if bool(b["picture"].get("credit")) == (b["picture"].get("original") is True):
+            errs.append(f"backdrops/{bid}: a picture needs either a credit or original: true")
+        pic = REACT / "backdrops" / b["picture"]["file"]
+        if not pic.is_file():
+            errs.append(f"backdrops/{bid}: no picture {b['picture']['file']}")
+        elif pic.stat().st_size > 600_000:
+            errs.append(f"backdrops/{bid}: {b['picture']['file']} is {pic.stat().st_size / 1000:.0f} kB > 600 kB")
+        if "color" in b:
+            own = with_colours(styles["canvas"], b)
+            errs += [f"backdrops/{bid}: {e}" for e in [*check(own), *check_on_picture(own, BACKDROP_WINDOWS["canvas"])]]
+    return errs
+
+
+def css_backdrops(styles: dict, backdrops: dict) -> str:
+    """The picture layer: only under [data-backdrop], only on screen, so nothing changes for a page without one and
+    print keeps the plain light page."""
+    def rgba(paint, alpha):
+        return "rgba(" + ", ".join(str(round(x * 255)) for x in rgb(paint)) + f", {alpha})"
+
+    def colours(node, path=("color",)):
+        for k, v in node.items():
+            name = [*path, re.sub(r"(?<!^)(?=[A-Z])", "-", k).lower()]
+            yield from colours(v, name) if isinstance(v, dict) else [f"  --rs-{'-'.join(name)}: {v};"]
+
+    def windows(sid, c, more=""):
+        page = c["surface"]["page"]
+        return (f'[data-style="{sid}"][data-theme="dark"][data-backdrop{more}] {{\n'
+                + "".join(f"  --rs-color-surface-{k}: {rgba(solid(c['surface'][s], page), BACKDROP_WINDOWS[sid])};\n"
+                          for k, s in (("window", "page"), ("panel", "panel"), ("tile", "tile"))) + "}\n")
+
+    out = ["/* Generated by scripts/build_styles.py from assets/tokens/backdrops/<id>.json; do not edit. */\n@media screen {\n"]
+    for bid, b in backdrops.items():
+        p = b["picture"]
+        out.append(f'[data-theme="dark"][data-backdrop="{bid}"] body::before {{ background-image: url("../backdrops/{p["file"]}"); background-position: {p["position"]}; }}\n')
+    out += [windows(sid, styles[sid]["color"]["dark"]) for sid in BACKDROP_WINDOWS]
+    for bid, b in backdrops.items():
+        for mode in MODES if "color" in b else ():
+            out.append(f'[data-style="canvas"][data-theme="{mode}"][data-backdrop="{bid}"] {{\n' + "\n".join(colours(b["color"][mode])) + "\n}\n")
+        if "color" in b:
+            out.append(windows("canvas", b["color"]["dark"], f'="{bid}"'))
+    return "".join(out) + "}\n"
+
+
+def ts_backdrops(backdrops: dict) -> str:
+    public = {bid: {"label": b["label"], "credit": b["picture"].get("credit"), "source": b["picture"].get("source")} for bid, b in backdrops.items()}
+    return ("// Generated by scripts/build_styles.py from assets/tokens/backdrops/<id>.json; do not edit.\n"
+            f"export const BACKDROPS = {json.dumps(public, indent=2, ensure_ascii=False)} as const;\n\n"
+            "export type BackdropId = keyof typeof BACKDROPS;\n"
+            f"/** The styles that accept a picture. IBCS and Contrast never do (BACKDROP_REFUSED in the build script says why). */\n"
+            f"export const BACKDROP_STYLES: readonly string[] = {json.dumps(list(BACKDROP_WINDOWS))};\n"
+            "/** The IBCS rules a style relaxes on top of its own list while a picture is on. */\n"
+            f"export const BACKDROP_RELAXES = {json.dumps(BACKDROP_RELAXES, indent=2, ensure_ascii=False)} as const;\n")
 
 
 def css_vars(style: dict) -> str:
@@ -229,11 +348,13 @@ PBI_FONTS = {
     "wallboard": {"text": "Segoe UI Semibold", "title": "Segoe UI Bold", "figure": "Segoe UI Black"},
     "contrast": {"text": "Segoe UI", "title": "Segoe UI Bold", "figure": "Segoe UI Bold"},
     "terminal": {"text": "Consolas", "title": "Consolas", "figure": "Consolas"},
+    "canvas": {"text": "Consolas", "title": "Consolas", "figure": "Segoe UI Light"},
 }
 
 
-def pbi_theme(style: dict, mode: str, cvd: bool) -> dict:
-    """A Power BI report theme: page and visual chrome, text classes, data colours, impact colours."""
+def pbi_theme(style: dict, mode: str, cvd: bool, backdrop: str = "", window: float = 1) -> dict:
+    """A Power BI report theme: page and visual chrome, text classes, data colours, impact colours. `backdrop` names the
+    picture theme it is for and `window` how solid the visuals are; the report's author adds the picture itself."""
     sid = style["meta"]["id"]
     c = style["color"][mode]
     page = c["surface"]["page"]
@@ -246,10 +367,10 @@ def pbi_theme(style: dict, mode: str, cvd: bool) -> dict:
     text = lambda face, size, color: {"fontFace": face, "fontSize": size, "color": color}  # noqa: E731
     pt = lambda px: round(px * 0.75)  # noqa: E731  (CSS px → Power BI pt)
     t = style["typography"]["size"]
-    name = f"{sid}-pbi-theme-{mode}{'-cvd' if cvd else ''}"
+    name = f"{sid}{'-' + backdrop if backdrop else ''}-pbi-theme-{mode}{'-cvd' if cvd else ''}"
     visual = {
-        "background": [{"show": boxed, "color": sc(panel), "transparency": 0}],
-        "border": [{"show": sid == "showcase", "color": sc(solid(c["surface"]["edge"], page)), "radius": radius}],
+        "background": [{"show": boxed, "color": sc(panel), "transparency": round((1 - window) * 100)}],
+        "border": [{"show": sid in ("showcase", "canvas"), "color": sc(solid(c["surface"]["edge"], page)), "radius": radius}],
         "dropShadow": [{"show": sid == "soft" and mode == "light"}],
         "visualHeader": [{"show": False}],
         "title": [{"show": True, "fontFamily": fonts["title"], "fontSize": pt(t["title"]), "fontColor": sc(c["text"]["primary"]),
@@ -465,9 +586,10 @@ def ts_module(styles: dict) -> str:
             f"export const STYLE_IDS = {json.dumps(list(styles))} as const satisfies readonly StyleId[];\n")
 
 
-def outputs(styles: dict) -> dict[Path, str]:
+def outputs(styles: dict, backdrops: dict) -> dict[Path, str]:
     dump = lambda obj: json.dumps(obj, indent=2, ensure_ascii=False) + "\n"  # noqa: E731
-    out: dict[Path, str] = {REACT / "tokens.generated.ts": ts_module(styles)}
+    out: dict[Path, str] = {REACT / "tokens.generated.ts": ts_module(styles), REACT / "backdrops.generated.ts": ts_backdrops(backdrops),
+                            REACT / "styles" / "backdrops.css": css_backdrops(styles, backdrops)}
     for sid, s in styles.items():
         out[REACT / "styles" / f"tokens-{sid}.css"] = css_vars(s)
         assets = SKILLS / f"style-{sid}" / "assets"
@@ -477,15 +599,27 @@ def outputs(styles: dict) -> dict[Path, str]:
             for cvd in (False, True):
                 out[assets / "power-bi" / f"{sid}-pbi-theme-{mode}{'-cvd' if cvd else ''}.json"] = dump(pbi_theme(s, mode, cvd))
             out[assets / "deneb" / f"{sid}-{mode}.overrides.json"] = dump(deneb_overrides(s, mode))
+    # Canvas in each picture theme: dark with see-through windows; light and Deneb only where the colours are its own
+    assets = SKILLS / "style-canvas" / "assets"
+    for bid, b in backdrops.items():
+        own = with_colours(styles["canvas"], b)
+        for mode in MODES:
+            for cvd in (False, True) if mode == "dark" or "color" in b else ():
+                theme = pbi_theme(own, mode, cvd, bid, BACKDROP_WINDOWS["canvas"] if mode == "dark" else 1)
+                out[assets / "power-bi" / f"{theme['name']}.json"] = dump(theme)
+            if "color" in b:
+                out[assets / "deneb" / f"canvas-{bid}-{mode}.overrides.json"] = dump(deneb_overrides(own, mode))
     return out
 
 
 def main(argv: list[str]) -> int:
     check_only = "--check" in argv
     styles = {sid: json.loads((TOKENS / f"{sid}.json").read_text(encoding="utf-8")) for sid in STYLE_IDS}
+    backdrops = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((TOKENS / "backdrops").glob("*.json"))}
     errs: list[str] = []
     try:
         import jsonschema  # type: ignore
+        from referencing import Registry, Resource  # type: ignore  (a dependency of jsonschema)
     except ImportError:
         print("note: jsonschema not installed, schema step skipped (uv run --with jsonschema …)")
     else:
@@ -495,10 +629,16 @@ def main(argv: list[str]) -> int:
                 errs.append(f"{sid}: schema: {'/'.join(map(str, e.absolute_path))}: {e.message}")
             if s["meta"]["id"] != sid:
                 errs.append(f"{sid}: meta.id is {s['meta']['id']!r}")
+        pictures = json.loads((TOKENS / "backdrop.schema.json").read_text(encoding="utf-8"))
+        registry = Registry().with_resource(schema["$id"], Resource.from_contents(schema))
+        for bid, b in backdrops.items():
+            for e in jsonschema.Draft202012Validator(pictures, registry=registry).iter_errors(b):
+                errs.append(f"backdrops/{bid}: schema: {'/'.join(map(str, e.absolute_path))}: {e.message}")
     for s in styles.values():
         errs += check(s)
+    errs += check_backdrops(styles, backdrops)
 
-    files = outputs(styles)
+    files = outputs(styles, backdrops)
     stale = [str(f.relative_to(SKILLS)) for f, text in files.items() if not f.exists() or f.read_text(encoding="utf-8") != text]
     if check_only and stale:
         errs.append(f"generated files are stale: {stale} (run python3 -I scripts/build_styles.py)")
@@ -510,7 +650,7 @@ def main(argv: list[str]) -> int:
         for f, text in files.items():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text, encoding="utf-8")
-    print(f"ok: {len(styles)} styles checked" + ("" if check_only else f", wrote {len(files)} files"))
+    print(f"ok: {len(styles)} styles and {len(backdrops)} picture themes checked" + ("" if check_only else f", wrote {len(files)} files"))
     return 0
 
 

@@ -1,0 +1,91 @@
+{
+  "$comment": "Picture theme Dusk: charcoal windows and the ochre of the sunset.",
+  "id": "dusk",
+  "label": "Dusk",
+  "picture": {
+    "file": "dusk.jpg",
+    "position": "50% 55%",
+    "credit": "Painting: B. W. Leader, February Fill Dyke, 1881",
+    "rights": "Public domain (the painter died in 1923). Full credit in NOTICE."
+  },
+  "color": {
+    "light": {
+      "surface": {
+        "page": "#F5F1E6",
+        "panel": "#FFFDF7",
+        "tile": "#FFFDF7",
+        "edge": "#D5C9B2",
+        "backdrop": "none"
+      },
+      "text": {
+        "primary": "#2E2820",
+        "secondary": "#665A48",
+        "onAccent": "#FFFFFF"
+      },
+      "impact": {
+        "good": "#1D7A3A",
+        "bad": "#C2331F",
+        "neutral": "#1E62C8",
+        "cvd": {
+          "good": "#0B7686",
+          "bad": "#C2331F",
+          "neutral": "#1E62C8"
+        }
+      },
+      "scenario": {
+        "ac": "#8A5A0C",
+        "py": "#CDBF9F",
+        "pl": "#8A5A0C",
+        "fc": "#8A5A0C"
+      },
+      "accent": {
+        "primary": "#85560A",
+        "highlight": "#85560A"
+      },
+      "chart": {
+        "axis": "#A8997E",
+        "grid": "#EAE2CF",
+        "label": "#2E2820"
+      }
+    },
+    "dark": {
+      "surface": {
+        "page": "#282828",
+        "panel": "#282828",
+        "tile": "#282828",
+        "edge": "#6B5F54",
+        "backdrop": "none"
+      },
+      "text": {
+        "primary": "#F2E0BC",
+        "secondary": "#C4B59A",
+        "onAccent": "#282828"
+      },
+      "impact": {
+        "good": "#A0BE72",
+        "bad": "#F28076",
+        "neutral": "#93B8F5",
+        "cvd": {
+          "good": "#7CCBD4",
+          "bad": "#F28076",
+          "neutral": "#93B8F5"
+        }
+      },
+      "scenario": {
+        "ac": "#D8A657",
+        "py": "#8C7F70",
+        "pl": "#D8A657",
+        "fc": "#D8A657"
+      },
+      "accent": {
+        "primary": "#D8A657",
+        "highlight": "#D8A657"
+      },
+      "chart": {
+        "axis": "#6B5F54",
+        "grid": "#46403C",
+        "label": "#F2E0BC"
+      }
+    }
+  }
+}

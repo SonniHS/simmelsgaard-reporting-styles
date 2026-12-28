@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "report-styles/contract.schema.json",
   "title": "Report style token contract",
-  "description": "One schema for every style (ibcs, showcase, soft, graphic, annual, wallboard). A style may change values, never the meaning of a role. Every style has a light and a dark colour set; the theme (light | dark) is chosen independently of the style. docs/design.md explains each group.",
+  "description": "One schema for every style (ibcs, showcase, soft, graphic, annual, wallboard, contrast, terminal, canvas). A style may change values, never the meaning of a role. Every style has a light and a dark colour set; the theme (light | dark) is chosen independently of the style. docs/design.md explains each group.",
   "type": "object",
   "required": [
     "meta",
@@ -92,7 +92,7 @@
             },
             "backdrop": {
               "type": "string",
-              "description": "CSS background of the page (may be a gradient over page); 'none' = solid page."
+              "description": "CSS background of the page (may be a gradient over page); 'none' = solid page. A picture is not set here: see backdrop.schema.json."
             }
           }
         },
@@ -247,7 +247,8 @@
             "annual",
             "wallboard",
             "contrast",
-            "terminal"
+            "terminal",
+            "canvas"
           ]
         },
         "label": {
@@ -501,7 +502,8 @@
             "marker-columns",
             "wall-columns",
             "contrast-columns",
-            "terminal-columns"
+            "terminal-columns",
+            "canvas-line"
           ]
         },
         "variance": {
@@ -513,7 +515,8 @@
             "numbered-callouts",
             "chips",
             "glyph-labels",
-            "plain-labels"
+            "plain-labels",
+            "canvas-row"
           ]
         },
         "structure": {
@@ -525,7 +528,8 @@
             "marker-bars",
             "wall-bars",
             "contrast-bars",
-            "terminal-table"
+            "terminal-table",
+            "canvas-meters"
           ]
         },
         "kpi": {
@@ -537,7 +541,8 @@
             "big-figures",
             "wall-tile",
             "bordered-tile",
-            "terminal-tile"
+            "terminal-tile",
+            "canvas-tile"
           ]
         },
         "allowed": {

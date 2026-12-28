@@ -68,6 +68,36 @@ Phone: [light](previews/contrast-light-390.png) · [dark](previews/contrast-dark
 
 Phone: [light](previews/terminal-light-390.png) · [dark](previews/terminal-dark-390.png)
 
+## Canvas · for Showcases and events
+
+For show, not for decisions; see [Canvas and picture themes](canvas.md). Without a picture:
+
+| Light | Dark |
+|---|---|
+| ![Canvas light](previews/canvas-light-1280.png) | ![Canvas dark](previews/canvas-dark-1280.png) |
+
+With a picture (dark theme only):
+
+| `backdrop="night-sky"` | `backdrop="dusk"` |
+|---|---|
+| ![Canvas over the night sky](previews/canvas-dark-night-sky-1280.jpg) | ![Canvas over the dusk painting](previews/canvas-dark-dusk-1280.jpg) |
+
+Dusk's colours in the light theme, which has no picture: [light](previews/canvas-light-dusk-1280.png).
+
+Phone: [light](previews/canvas-light-390.png) · [dark](previews/canvas-dark-390.png) ·
+[night sky](previews/canvas-dark-night-sky-390.jpg) · [dusk](previews/canvas-dark-dusk-390.jpg)
+
+## Other styles with a picture
+
+Off by default. The style keeps its own colours, type and corners.
+
+| Showcase, night sky | Annual, dusk |
+|---|---|
+| ![Showcase over the night sky](previews/showcase-dark-night-sky-1280.jpg) | ![Annual over the dusk painting](previews/annual-dark-dusk-1280.jpg) |
+
+Night sky: original work made for this repository. Dusk: B. W. Leader, February Fill Dyke, 1881, not under this
+repository's licences; see [NOTICE](../NOTICE).
+
 ## What to look for
 
 - The four KPI tiles, the time card and the structure card sit in the same places in every style.

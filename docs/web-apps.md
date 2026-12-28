@@ -58,6 +58,9 @@ export function App() {
 URL; the generated CSS does the rest. A different page layout: build your view model with the same helpers
 (`variance`, `fmt`, `keep`, `niceTicks`), give every number a `data-k`, and render your own skeleton in the same order.
 
+One picture behind the page, for showcases and events: `backdrop="night-sky"`. Off by default; never behind IBCS or
+Contrast. See [Canvas and picture themes](canvas.md).
+
 ## Vite
 
 Copy `src/report-styles` into `src/`, add the dependencies from the reference `package.json` (React and the

@@ -1,5 +1,5 @@
 // Bundle the preview app (previews/main.tsx) and the playground (previews/playground.tsx) with their CSS and
-// self-hosted fonts into previews/dist/.
+// self-hosted fonts and the pictures into previews/dist/.
 //   npm run previews        then open previews/index.html or previews/playground.html over http (fonts do not load
 //                           from file://)
 import { build } from "esbuild";
@@ -13,8 +13,8 @@ await build({
   outdir: path.join(root, "previews/dist"),
   format: "iife",
   jsx: "automatic",
-  loader: { ".woff2": "file", ".woff": "file" },
-  assetNames: "fonts/[name]-[hash]",
+  loader: { ".woff2": "file", ".woff": "file", ".jpg": "file", ".png": "file", ".webp": "file" },
+  assetNames: "assets/[name]-[hash]",
   define: { "process.env.NODE_ENV": '"production"' },
   minify: true,
   logLevel: "warning",

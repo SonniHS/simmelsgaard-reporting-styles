@@ -1,0 +1,102 @@
+{
+  "$description": "report-styles: Canvas (light) for the ibcs-deneb templates. Generated; do not edit.",
+  "color": {
+    "scenario": {
+      "ac": {
+        "$value": "#8A5A0C"
+      },
+      "py": {
+        "$value": "#CDBF9F"
+      },
+      "pl": {
+        "fill": {
+          "$value": "#FFFDF7"
+        },
+        "stroke": {
+          "$value": "#8A5A0C"
+        }
+      },
+      "fc": {
+        "ground": {
+          "$value": "#FFFDF7"
+        },
+        "stripe": {
+          "$value": "#8A5A0C"
+        },
+        "stroke": {
+          "$value": "#8A5A0C"
+        }
+      }
+    },
+    "variance": {
+      "good": {
+        "$value": "#1D7A3A"
+      },
+      "bad": {
+        "$value": "#C2331F"
+      },
+      "neutral": {
+        "$value": "#1E62C8"
+      },
+      "cvd": {
+        "good": {
+          "$value": "#0B7686"
+        },
+        "bad": {
+          "$value": "#C2331F"
+        },
+        "neutral": {
+          "$value": "#1E62C8"
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "#2E2820"
+      },
+      "secondary": {
+        "$value": "#665A48"
+      },
+      "onDark": {
+        "$value": "#FFFFFF"
+      }
+    },
+    "background": {
+      "page": {
+        "$value": "#FFFDF7"
+      }
+    },
+    "axis": {
+      "category": {
+        "$value": "#A8997E"
+      },
+      "pyReference": {
+        "$value": "#CDBF9F"
+      },
+      "plReference": {
+        "$value": "#8A5A0C"
+      },
+      "grid": {
+        "$value": "#EAE2CF"
+      }
+    },
+    "marker": {
+      "highlight": {
+        "$value": "#85560A"
+      },
+      "annotationRef": {
+        "$value": "#85560A"
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "powerbi": {
+        "$value": [
+          "Consolas",
+          "Consolas"
+        ]
+      }
+    }
+  }
+}

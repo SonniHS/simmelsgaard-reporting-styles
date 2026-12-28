@@ -1,0 +1,27 @@
+/* Canvas: for show, not for decisions. An even grid of windows: 1 px lines, square corners, monospaced labels, light
+   numerals, one main window with an accent line and one very large figure. The gaps are the shared 16 px, both ways. */
+[data-style="canvas"] .rs-top { background: var(--rs-color-surface-window, var(--rs-color-surface-page)); box-shadow: 0 0 0 100vmax var(--rs-color-surface-window, var(--rs-color-surface-page)); clip-path: inset(0 -100vmax); }
+[data-style="canvas"] .rs-page { padding-top: var(--rs-skeleton-gap); padding-bottom: var(--rs-skeleton-gap); }
+[data-style="canvas"] .rs-head { padding: 14px var(--rs-density-pad) 0; background: var(--rs-color-surface-panel); border: 1px solid var(--rs-color-surface-edge); border-bottom: 0; justify-content: space-between; }
+[data-style="canvas"] .rs-check { margin: 0; padding: 8px var(--rs-density-pad); background: var(--rs-color-surface-panel); border-right: 1px solid var(--rs-color-surface-edge); }
+[data-style="canvas"] .rs-msg { padding: 6px var(--rs-density-pad) 14px; background: var(--rs-color-surface-panel); border: 1px solid var(--rs-color-surface-edge); border-top: 0; }
+[data-style="canvas"] .rs-message { margin: 0; line-height: 1.5; max-width: none; }
+[data-style="canvas"] .rs-title, [data-style="canvas"] .rs-card h2 { font-weight: 400; color: var(--rs-color-accent-primary); }
+[data-style="canvas"] .rs-tile .k-label { color: var(--rs-color-accent-primary); }
+[data-style="canvas"] .rs-tile .k-value { line-height: 1.05; margin: 8px 0 10px; letter-spacing: -0.01em; }
+[data-style="canvas"] .rs-tile .k-g { display: none; }
+[data-style="canvas"] .rs-time { border-color: var(--rs-color-accent-primary); box-shadow: 0 0 0 1px var(--rs-color-accent-primary); }
+[data-style="canvas"] .k-value .rs-n, [data-style="canvas"] .cv-figure .rs-n { font-variant-numeric: proportional-nums; }
+/* the large figure: up to its token size, smaller when the number is long or the window narrow */
+[data-style="canvas"] .cv-hero { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 24px; margin: 6px 0 22px; }
+[data-style="canvas"] .cv-figure { font-family: var(--rs-typography-family-figures); font-weight: var(--rs-typography-weight-display); font-size: min(var(--rs-typography-size-hero), calc(150cqi / var(--n))); line-height: .86; letter-spacing: -0.02em; margin-left: -0.04em; }
+[data-style="canvas"] .cv-about { font-size: var(--rs-typography-size-body); line-height: 1.6; }
+[data-style="canvas"] .cv-about div:first-child { color: var(--rs-color-text-secondary); }
+[data-style="canvas"] svg .cv-py { fill: var(--rs-color-text-secondary); }
+[data-style="canvas"] svg .cv-tick { fill: var(--rs-color-text-secondary); stroke: var(--rs-color-surface-page); stroke-width: 2; paint-order: stroke; }
+[data-style="canvas"] .rs-foot { padding: 10px var(--rs-density-pad); background: var(--rs-color-surface-panel); border: 1px solid var(--rs-color-surface-edge); }
+@media (max-width: 760px) {
+  [data-style="canvas"] .rs-tile { padding: 14px; }
+  [data-style="canvas"] .rs-tile .k-value { font-size: calc(var(--rs-typography-size-figure) * var(--rs-density-phone-scale)); }
+  [data-style="canvas"] .rs-message { font-size: 14px; }
+}

@@ -71,6 +71,8 @@ jobs:
           npm run check-previews -- --data people
           npm run check-previews -- --data service
           npm run check-previews -- --data stress
+          npm run check-previews -- --backdrop night-sky
+          npm run check-previews -- --backdrop dusk --data stress
         env:
           REPORT_STYLES_BROWSER: chromium
 

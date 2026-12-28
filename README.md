@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/SonniHS/simmelsgaard-reporting-styles/actions/workflows/ci.yml/badge.svg)](https://github.com/SonniHS/simmelsgaard-reporting-styles/actions/workflows/ci.yml)
 
-Presentation styles for business reports built on the IBCS® notation, as a Claude Code plugin. One report, eight
+Presentation styles for business reports built on the IBCS® notation, as a Claude Code plugin. One report, nine
 audiences:
 
 > **Only the IBCS style follows the IBCS® Standards.** The other styles borrow elements of the IBCS notation —
@@ -16,13 +16,15 @@ audiences:
 | ![IBCS](docs/previews/ibcs-light-1280.png) | ![Showcase](docs/previews/showcase-dark-1280.png) | ![Soft](docs/previews/soft-light-1280.png) |
 | **Graphic · for Communication** | **Annual · for Investors** | **Wallboard · for Operations** |
 | ![Graphic](docs/previews/graphic-light-1280.png) | ![Annual](docs/previews/annual-light-1280.png) | ![Wallboard](docs/previews/wallboard-dark-1280.png) |
-| **Contrast · for Accessibility** | **Terminal · for Engineering** | |
-| ![Contrast](docs/previews/contrast-light-1280.png) | ![Terminal](docs/previews/terminal-dark-1280.png) | |
+| **Contrast · for Accessibility** | **Terminal · for Engineering** | **Canvas · for Showcases and events** |
+| ![Contrast](docs/previews/contrast-light-1280.png) | ![Terminal](docs/previews/terminal-dark-1280.png) | ![Canvas](docs/previews/canvas-dark-night-sky-1280.jpg) |
 
 - **The same numbers in every style.** One view model per page; every style draws it, none computes a number. A
   reconcile test proves it on desktop and phone.
 - **The same layout.** Header, key message, four KPI tiles, a time chart and a structure chart, in the same places.
 - **Light and dark for every style**, a colour-blind-safe set, print always light.
+- **Picture themes, optional**: one picture behind the page, for showcases and events; off by default, and never
+  behind the IBCS style.
 - **Pre-select one style, or ship several with a switch** (`style=`, `theme=` in the URL).
 - **A core of the IBCS notation in every style**: signed-reference variances, N/A, impact colours by polarity,
   scenario notation, same unit same scale. The **IBCS style** follows the IBCS Standards; every other style
@@ -53,6 +55,7 @@ dark mode."*
 - [Choosing a style](docs/choosing-a-style.md) — by audience; one style or several; light or dark.
 - [Gallery](docs/gallery.md) — every style in both themes, desktop and phone.
 - [Web apps](docs/web-apps.md) — the input, the React components, Vite, Microsoft Fabric Apps, accessibility.
+- [Canvas and picture themes](docs/canvas.md) — in a Fabric App, adding a picture, checking its rights.
 - [Power BI](docs/power-bi.md) — themes, Deneb overrides, linting a theme.
 - [Testing](docs/testing.md) — what proves the numbers, and the browser check on your own app.
 - [Troubleshooting](docs/troubleshooting.md) · [Prerequisites](docs/prerequisites.md)
@@ -72,6 +75,7 @@ dark mode."*
 | [`style-wallboard`](plugins/report-styles/skills/style-wallboard/SKILL.md) | Wallboard · for Operations: a screen read from a few metres |
 | [`style-contrast`](plugins/report-styles/skills/style-contrast/SKILL.md) | Contrast · for Accessibility: AAA contrast, a low-vision typeface, glyphs on every variance |
 | [`style-terminal`](plugins/report-styles/skills/style-terminal/SKILL.md) | Terminal · for Engineering: a monospace command-line page |
+| [`style-canvas`](plugins/report-styles/skills/style-canvas/SKILL.md) | Canvas · for Showcases and events: for show, not for decisions; windows, one very large figure, an optional picture |
 
 ## Contributing
 
@@ -80,5 +84,6 @@ Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 ## Licence
 
-Prose CC BY-SA 4.0, code and data MIT; see [NOTICE](NOTICE). IBCS® is a registered trademark of IBCS Institute;
+Prose CC BY-SA 4.0, code and data MIT; the `dusk` painting is under neither;
+see [NOTICE](NOTICE). IBCS® is a registered trademark of IBCS Institute;
 its IBCS style follows the IBCS® Standards; this project is not affiliated with or certified by IBCS Institute.

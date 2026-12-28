@@ -10,7 +10,7 @@ npx serve previews        # or any static server; then open /playground.html (fo
 
 ## What you can change
 
-- **View** — the style (all eight), light or dark, the colour-blind-safe colours, and the width: desktop 1280,
+- **View** — the style (all nine), light or dark, a picture theme (off at first), the colour-blind-safe colours, and the width: desktop 1280,
   tablet 820, phone 390. The report runs in a frame at that width, so the phone and tablet layouts are the real ones.
   The style and theme switches inside the report work too.
 - **Data** — four presets (sales by month and region; people by quarter with a lower-is-better structure; customer

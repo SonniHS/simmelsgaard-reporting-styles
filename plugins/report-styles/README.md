@@ -1,6 +1,6 @@
 # report-styles
 
-Eight presentation styles for reports built on the IBCS® notation — only the IBCS style follows the IBCS Standards,
+Nine presentation styles for reports built on the IBCS® notation — only the IBCS style follows the IBCS Standards,
 the others borrow elements of its notation — each in light and dark, with the same numbers and one page
 layout in every style. Requires the `ibcs` plugin from simmelsgaard-reporting-skills (installed as a
 dependency).
@@ -25,10 +25,12 @@ dependency).
 - [`style-wallboard`](skills/style-wallboard/SKILL.md) — Wallboard · for Operations.
 - [`style-contrast`](skills/style-contrast/SKILL.md) — Contrast · for Accessibility.
 - [`style-terminal`](skills/style-terminal/SKILL.md) — Terminal · for Engineering.
+- [`style-canvas`](skills/style-canvas/SKILL.md) — Canvas · for Showcases and events (for show, not for decisions).
 
 ## Examples
 
 - "Give this KPI page a Soft version for the HR team, same numbers."
 - "Add a style switch with IBCS and Showcase, and a dark mode."
 - "Put our brand colour into the Showcase style."
+- "Make a page for our stand at the fair: the Canvas style with the night sky behind it."
 - "Make the Power BI report match the Graphic style in dark."

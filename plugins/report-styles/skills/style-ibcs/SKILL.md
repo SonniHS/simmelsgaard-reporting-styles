@@ -35,6 +35,11 @@ Light: AC #404040, PY #A6A6A6, good #3F9C35, bad #D42A20, neutral #1F6FD1 (the I
 codes). Dark: the ibcs-dark derivation, page #1E1E1E, AC #D9D9D9, PY #7F7F7F,
 good #9CCB19, bad #FF4D4D, neutral #4D8DFF; PL outlined and FC hatched keep reading on the dark page.
 
+## No picture, ever
+
+An app can put a picture behind the other styles (`backdrop`). This style ignores it: a decorative picture breaks SI 1.1
+(no clutter) and SI 1.2 (no coloured backgrounds). The page stays as it is, and a test proves it.
+
 ## What it relaxes
 
 - **SI 2.1** — cards with rounded corners on a light grey page, for UI chrome only; no frames inside charts or

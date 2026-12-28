@@ -37,6 +37,25 @@ rules, unit-tested), `StyleProvider.tsx` (applies them), `switches.tsx` (the con
   are hidden in print.
 - **CVD**: `<CvdToggle>` (or `cvd=on`) swaps the impact colours for the style's colour-blind-safe set.
 
+## A picture theme (`backdrop`), off by default
+
+```tsx
+<StyleProvider styles={["canvas", "ibcs"]} theme="dark" backdrop="night-sky">
+```
+
+- The **builder's** decision, per app: there is no switch and no URL key. An unknown id throws.
+- One sharp picture behind the page, and a near-solid window under every text. Windows are 90 % solid in Canvas, 92 % in the
+  others. Every text stays ≥ 4.5:1 and every mark ≥ 3:1 whatever the picture shows.
+- **Accepted by** `canvas` (built around it; takes the picture theme's colours), `showcase`, `soft`, `graphic`, `annual`,
+  `wallboard` and `terminal` (keep their own colours).
+- **Never drawn in `ibcs`** (a decorative picture breaks SI 1.1 and SI 1.2) **or `contrast`** (a white window border on
+  a white part of a picture has 1:1 contrast, so the AAA promise fails). Switching to them removes the picture.
+- **Dark theme on screen only.** Light and print show the plain page and do not load the picture.
+- With a picture, a style relaxes SI 1.1 and SI 1.2 on top of its own list (`BACKDROP_RELAXES`).
+- `ReportPage` shows the picture's credit in the footer. A page of your own puts `<PictureCredit />` where readers see
+  it. `night-sky` is original work and has no credit line; the `dusk` painting has one and is not under this plugin's
+  licences: read its `NOTICE`.
+
 ## Keyboard and screen readers
 
 Both switches are `role="radiogroup"` with `role="radio"` buttons: Tab reaches the selected one, arrow keys

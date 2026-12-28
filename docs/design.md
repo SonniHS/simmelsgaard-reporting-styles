@@ -30,7 +30,8 @@ data (one input per page)
             ├─ Annual parts
             ├─ Wallboard parts
             ├─ Contrast parts
-            └─ Terminal parts
+            ├─ Terminal parts
+            └─ Canvas parts
 reconcile test: every shown number, in every style, equals the view model's text
 ```
 
@@ -49,6 +50,7 @@ few words differ. A switch between styles is an attribute change on the page; th
 | `wallboard` | Wallboard · for Operations | A screen read from a few metres: very large figures, high contrast, thick columns and bars, variances as large chips, few labels. |
 | `contrast` | Contrast · for Accessibility | AAA contrast in both modes (text 7:1, marks 4.5:1, enforced), Atkinson Hyperlegible, 2 px borders, a direction glyph on every variance so colour is never the only cue. |
 | `terminal` | Terminal · for Engineering | A command-line page: JetBrains Mono, 1 px boxes, a monospace table with inline bars, plain-text variances, an amber accent; dark-first. |
+| `canvas` | Canvas · for Showcases and events | For show, not for decisions: near-solid windows with 1 px lines, monospaced labels, light numerals, one very large figure; dark-first, over an optional picture. |
 
 Ids are neutral and stable; labels and personas can be renamed per app. Every style has a light and a dark colour
 set, chosen independently of the style. Print always uses light.
@@ -89,6 +91,7 @@ the list of IBCS rules the style relaxes.
 | `<id>.tokens.json` | a DTCG export of the style |
 | `DESIGN.md` | the style in the [DESIGN.md format](https://github.com/google-labs-code/design.md): tokens in the front matter (light, and `dark-*`), then overview, colours, type, layout, shapes, components, and do's and don'ts with every relaxed IBCS rule |
 | `power-bi/<id>-pbi-theme-<mode>[-cvd].json` | Power BI report themes, light and dark, each with a colour-blind-safe twin |
+| `backdrops.generated.ts`, `styles/backdrops.css` | the picture themes: which styles accept one, the windows, the credits |
 | `deneb/<id>-<mode>.overrides.json` | the ibcs-deneb templates, through that skill's `sync_tokens.py --overrides` |
 
 **Guardrails** (a failure is a notation error, not a style choice): text and labels ≥ 4.5:1 on page and panel;
@@ -96,6 +99,12 @@ impact and CVD impact ≥ 3:1; AC, PL and FC ≥ 3:1 (a style with `meta.level: 
 4.5:1); impact hues in their families; good brighter than bad in light
 mode, a good/bad luminance gap in dark mode; AC clearly stronger than PY; accents never green or red; no text below
 12 px; bar radius ≤ 4 px; gauges, funnels, radar and traffic lights banned in every style.
+
+**Picture themes.** An optional layer beside style and theme: `tokens/backdrops/<id>.json` (against
+`backdrop.schema.json`) names one picture, its rights, its credit (or that it is original work), and may give Canvas a palette. The build script holds
+which styles accept a picture, how solid their windows are, and why the others refuse. It checks every text and mark on
+a window over pure white and pure black, the extremes of any picture. The layer adds files; it changes none of a
+style's own generated files. See [Canvas and picture themes](canvas.md).
 
 **Brand slot.** Each style names the tokens a builder may replace with a brand (`meta.brandSlot`); Showcase ships a
 neutral navy-and-amber placeholder. The build re-checks every guardrail against the new colours. Impact colours are
@@ -121,6 +130,9 @@ the condition, is in each token file's `chart.relaxes` and in each style's skill
 | Wallboard | SI 1.2 a contrasting page; CO 1.1 very large type; SI 2.1 tiles with a small radius; CO 2.2 fewer labels (no PY value labels); CO 1.3 at most three visuals |
 | Contrast | SI 2.1 2 px borders; SI 2.3 a low-vision typeface; CO 1.1 larger text; UN 4.1 a direction glyph on every variance |
 | Terminal | SI 2.3 a monospace typeface; SI 2.1 1 px box borders; SI 1.2 a dark page with an amber accent |
+| Canvas | SI 1.1 one decorative picture, only when asked for; SI 1.2 a dark page and coloured windows; SI 2.1 lines around the windows; SI 2.2 theme colours for AC and titles; SI 2.3 monospaced labels, light numerals; SI 3.1 gridlines on the line chart; CO 1.1 one very large figure; CO 1.3 at most three visuals; UN 3.2 AC against one reference by hue and line; CH 4.1 the line keeps its own scale |
+
+With a picture on, any other style that accepts one also relaxes SI 1.1 and SI 1.2 (`BACKDROP_RELAXES`).
 
 ## Design decisions
 
@@ -135,6 +147,11 @@ the condition, is in each token file's `chart.relaxes` and in each style's skill
   and the one highlight.
 - **No rings in Soft or Graphic.** A share of a whole is a 100 % stacked bar with labels; Showcase keeps a ring
   only when the report's owner asks for one.
+- **A picture is a layer, not a style.** It belongs to the app (`backdrop`), not to the reader or the style. IBCS
+  refuses it (SI 1.1, SI 1.2), and so does Contrast: its white window border would have 1:1 contrast on a white part
+  of a picture. Pictures show in the dark theme only; light pictures with hard outlines became fragments in the gaps.
+- **Canvas keeps the shared skeleton**: the same 16 px gaps and page width as every style, although wider gaps would
+  show more of the picture.
 - **Same unit, same scale is enforced**, not just stated: one scale registry per page, measured in the browser.
   Line charts that are read against labelled gridlines opt out, as documented relaxations.
 - **Numbers that can be trusted**, in two senses: consistent (parts add up to their totals, checked from the data)

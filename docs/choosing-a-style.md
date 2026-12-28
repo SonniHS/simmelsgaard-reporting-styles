@@ -6,6 +6,9 @@ Pick by who reads the page, not by taste. The numbers and the layout are the sam
 report under an IBCS policy — pre-select IBCS or make it the first style; the others are additional views that borrow
 elements of the IBCS notation and relax its presentation rules.
 
+**Canvas is for show, not for decisions.** It is the least IBCS-like of all: use it on a stand, a stage or a launch
+page, never for a report people make decisions from. Those use the IBCS style.
+
 | If the main reader is … | Use | Because |
 |---|---|---|
 | finance, controlling, the CFO, a board's finance committee — or any page that must comply with IBCS | **IBCS** | the only IBCS-compliant style: exact notation, dense, absolute and relative variances side by side |
@@ -16,6 +19,7 @@ elements of the IBCS notation and relax its presentation rules.
 | a shift or operations team, on a wall display or a team TV, from a few metres | **Wallboard** | very large figures, high contrast, thick marks, few words; usually dark |
 | readers with low vision or colour-vision differences, or a WCAG AAA requirement | **Contrast** | AAA contrast, a low-vision typeface, borders, a glyph on every variance |
 | engineering and IT teams | **Terminal** | a monospace command-line page, dense and quiet; dark-first |
+| visitors at an event, an audience in front of a stage, a launch page: people who look, not decide | **Canvas** | windows over an optional picture and one very large figure; dark-first; **for show only** |
 | unsure | **IBCS** | never wrong, only sometimes too dense for a non-finance reader |
 
 ## One style or several
@@ -31,6 +35,12 @@ elements of the IBCS notation and relax its presentation rules.
 
 Every style has both. The default follows the reader's system setting; set `theme="dark"` (or `"light"`) to fix the
 app's default, for example for night shifts. Readers can switch at any time; printing always uses light.
+
+## A picture behind the page
+
+An app can put one picture behind the page (`backdrop="night-sky"` or `"dusk"`), in the dark theme on screen. It is
+off by default and made for Canvas; the other styles that are not IBCS-compliant take one too, except Contrast, whose
+AAA contrast promise it would break. **The IBCS style never takes one.** See [Canvas and picture themes](canvas.md).
 
 ## When not to switch styles
 

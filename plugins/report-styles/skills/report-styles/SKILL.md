@@ -1,17 +1,16 @@
 ---
 name: report-styles
 description: >
-  Gives a business report, dashboard or report app one of eight presentation styles — IBCS (for the CFO,
-  the only IBCS-compliant one), Showcase, Soft, Graphic, Annual, Wallboard, Contrast (accessibility) and
-  Terminal (engineering) — or several with a
-  switch, in a web app (React, Microsoft Fabric apps) or in Power BI, without changing a single number.
+  Gives a business report, dashboard or report app one of nine presentation styles — IBCS (for the CFO,
+  the only IBCS-compliant one), Showcase, Soft, Graphic, Annual, Wallboard, Contrast (accessibility),
+  Terminal (engineering) and Canvas (events, for show only) — or several with a switch, in a web app (React, Microsoft Fabric apps) or in Power BI, without changing a single number.
   Use it whenever someone wants a report to look different for a different audience, asks for a
   "less technical", "marketing", "friendly", "editorial", "dark mode" or "branded" version of an
   IBCS-style page, wants a style or light/dark switch, or wants to pre-select one style for an app.
   Covers choosing a style, pre-select versus a switch (style=), the light/dark switch (theme=), the
   one page layout every style shares, the shared view model and the reconcile test that
   keeps every style's numbers identical, the token contract with its contrast guardrails and brand
-  slot, the Power BI themes and Deneb overrides, and how to add a style.
+  slot, Power BI themes, Deneb overrides, and adding a style or picture.
 ---
 
 # Report styles
@@ -34,6 +33,7 @@ must comply with IBCS, use `ibcs` (offer other styles only as additional views).
 | `wallboard` | Wallboard · for Operations | wall displays and team TVs read from a few metres; usually dark — [style-wallboard](../style-wallboard/SKILL.md) |
 | `contrast` | Contrast · for Accessibility | readers with low vision or colour-vision differences, or a WCAG AAA requirement — [style-contrast](../style-contrast/SKILL.md) |
 | `terminal` | Terminal · for Engineering | engineering and IT teams; a monospace command-line page, dark-first — [style-terminal](../style-terminal/SKILL.md) |
+| `canvas` | Canvas · for Showcases and events | a stand, a stage, a launch page: **for show, not for decisions**; windows over an optional picture, one very large figure — [style-canvas](../style-canvas/SKILL.md) |
 
 Ids are neutral and never change with the labels. Every style has a **light and a dark** colour set.
 
@@ -57,7 +57,10 @@ Ids are neutral and never change with the labels. Every style has a **light and 
 5. **Brand it, if asked.** Change only the paths in the style's `meta.brandSlot`, then run
    `scripts/build_styles.py`, which re-checks every contrast and impact rule in both modes. See
    [references/tokens-and-brand.md](references/tokens-and-brand.md).
-6. **Power BI:** apply the style's theme JSON and sync the Deneb templates with its overrides. See
+6. **A picture behind the page, only if asked:** `backdrop="night-sky"` or `"dusk"` on `StyleProvider`. Off by
+   default, dark theme on screen only, credit on the page if it has one, never behind `ibcs` or `contrast`. See
+   [references/switch-and-theme.md](references/switch-and-theme.md).
+7. **Power BI:** apply the style's theme JSON and sync the Deneb templates with its overrides. See
    [references/power-bi.md](references/power-bi.md).
 
 ## Non-negotiables (every style, both themes)
@@ -81,6 +84,7 @@ Ids are neutral and never change with the labels. Every style has a **light and 
 ## What ships
 
 - `assets/tokens/<id>.json` — the source of each style, against `assets/tokens/contract.schema.json`.
+- `assets/tokens/backdrops/<id>.json` — the picture themes, against `assets/tokens/backdrop.schema.json`.
 - `scripts/build_styles.py` — validates and generates everything else (`--check` for CI).
 - `assets/react-reference/` — tested React + SVG components: `StyleProvider`, `StyleSwitch`, `ThemeSwitch`,
   `ReportPage`, `KpiTile`, each style's chart parts, `viewModel.ts`, the CSS with self-hosted fonts, a

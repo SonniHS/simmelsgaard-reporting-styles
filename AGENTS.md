@@ -10,7 +10,10 @@ A PUBLIC repo: a Claude Code plugin marketplace with one plugin, `report-styles`
 - A style changes presentation only. Never let a renderer compute a number, move a section of the shared page
   skeleton, or drop a number of the shared set; the reconcile test and the browser check must stay green.
 - Never edit generated files (`tokens.generated.ts`, `styles/tokens-*.css`, `style-*/assets/**`): change
-  `assets/tokens/<id>.json` and run `scripts/build_styles.py`.
+  `assets/tokens/<id>.json` and run `scripts/build_styles.py`. `backdrops.generated.ts` and `styles/backdrops.css` too.
+- A picture theme needs an entry in `NOTICE` (both copies): its credit, or that it is original work. No picture whose
+  rights are unclear. Never let the
+  IBCS or the Contrast style draw one.
 - A relaxed IBCS rule goes into the style's `chart.relaxes` with its rule id, reason and condition, and into the
   style's SKILL.md. Impact colours (good/bad/neutral) keep their meaning in every style and mode.
 - IBCS wording: "follows the IBCS® Standards"; never claim certification.

@@ -23,6 +23,7 @@ NODE_PATH=<node_modules with playwright> npm run check-previews         # the sa
 npm run check-previews -- --data people                                 # quarters, inverse polarity
 npm run check-previews -- --data service                                # large counts, negative variances, a score
 npm run check-previews -- --data stress                                 # long names, six-digit values, 24 months
+npm run check-previews -- --backdrop night-sky                          # with a picture theme; the same for dusk
 cd - && python3 -m pytest -q tests                                      # repository: manifests, links, assets, leak scan
 for f in plugins/report-styles/skills/style-*/assets/DESIGN.md; do      # Google's DESIGN.md linter: no errors, no warnings
   npx -y @google/design.md@0.4.0 lint "$f" | jq -c '.summary'; done
@@ -58,6 +59,11 @@ or leaves its card; charts of one unit at different scales; horizontal scroll; a
 another host; a style font that did not load; the wrong default theme; print not light; the CVD toggle; the
 keyboard on the switches.
 
+With `--backdrop <id>` it also fails when: a style that accepts pictures shows none in the dark theme; IBCS, Contrast,
+the light theme or print shows one, or even downloads it; the credit is missing, or shown for an original picture; a text sits on the picture instead of
+a window that is at least 88 % solid. Your entry must read `?backdrop=`
+and add `pictures: BACKDROPS` to the object above, as `previews/main.tsx` does.
+
 ## The playground
 
 [The playground](playground.md) runs the same checks live while you change the style, width and every number.
@@ -65,6 +71,6 @@ keyboard on the switches.
 ## CI
 
 `.github/workflows/ci.yml`: repository tests (with the consumer tests against simmelsgaard-reporting-skills), the
-components (typecheck, tests, previews, the browser check on all four pages at three widths), the DESIGN.md lint
+components (typecheck, tests, previews, the browser check on all four pages at three widths, and with each picture theme), the DESIGN.md lint
 (`@google/design.md` 0.4.0 on every style; any error or warning fails the job), and `claude plugin validate --strict`
 for the marketplace and the plugin.
